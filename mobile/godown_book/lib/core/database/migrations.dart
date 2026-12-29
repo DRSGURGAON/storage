@@ -796,6 +796,9 @@ class Migrations {
     payer_name TEXT,
     payment_date TEXT NOT NULL,
 
+    company_name TEXT NOT NULL DEFAULT '',
+    owner_mobile TEXT NOT NULL DEFAULT '',
+
     proof_id TEXT,
     remark TEXT,
 

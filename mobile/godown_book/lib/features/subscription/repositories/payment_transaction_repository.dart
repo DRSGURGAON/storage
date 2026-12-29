@@ -1,3 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
+
 import '../../../core/subscription/payment_transaction_status.dart';
 import '../../../core/subscription/super_admin_scope.dart';
 import '../../../core/utils/id_generator.dart';
@@ -18,6 +21,17 @@ class PaymentTransactionRepository {
   final PaymentTransactionDao _dao = PaymentTransactionDao.instance;
   final PaymentProofDao _proofDao = PaymentProofDao.instance;
 
+  /// Test seam, same pattern as SubscriptionRepository.firestoreOverride.
+  static FirebaseFirestore? firestoreOverride;
+
+  FirebaseFirestore get _firestore =>
+      firestoreOverride ?? FirebaseFirestore.instance;
+
+  CollectionReference<Map<String, dynamic>> get _collection =>
+      _firestore.collection('paymentTransactions');
+
+  static const Duration _firestoreTimeout = Duration(seconds: 8);
+
   Future<List<PaymentTransactionModel>> getByCompanyId(
     String companyId,
   ) async {
@@ -28,14 +42,27 @@ class PaymentTransactionRepository {
     return _dao.getById(id);
   }
 
-  /// Super Admin's Payment Verification Queue (Section 15) - see
-  /// SubscriptionRepository.getAllAcrossCompanies()'s own doc comment
-  /// for the same single-install architectural limitation: on this
-  /// app's current offline-first, one-company-per-device-install
-  /// architecture, this can only ever surface the current install's
-  /// own pending payments, not a genuinely cross-company queue.
+  /// Super Admin's Payment Verification Queue (Section 15) - genuinely
+  /// cross-company, read from Firestore the same way
+  /// SubscriptionRepository.getAllAcrossCompanies() is: every company's
+  /// submitted payments, not only whatever happens to be on the Super
+  /// Admin's own device. Falls back to the local cache (this device's
+  /// own submissions only) when offline, rather than showing nothing.
   Future<List<PaymentTransactionModel>> getAllUnderReview() async {
-    return _dao.getAllByStatus(PaymentTransactionStatus.underReview.code);
+    try {
+      final snapshot = await _collection
+          .where('status', isEqualTo: PaymentTransactionStatus.underReview.code)
+          .get()
+          .timeout(_firestoreTimeout);
+
+      return snapshot.docs
+          .map((doc) => PaymentTransactionModel.fromFirestore(doc.data(), doc.id))
+          .toList()
+        ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    } catch (error) {
+      debugPrint('Payment queue not read from the cloud, using local cache: $error');
+      return _dao.getAllByStatus(PaymentTransactionStatus.underReview.code);
+    }
   }
 
   /// Customer submits a payment (Sections 11, 12, 13) - stores the
@@ -58,6 +85,8 @@ class PaymentTransactionRepository {
     String screenshotFileName = '',
     int screenshotFileSizeBytes = 0,
     String remark = '',
+    String companyName = '',
+    String ownerMobile = '',
   }) async {
     final now = DateTime.now().toIso8601String();
 
@@ -81,6 +110,8 @@ class PaymentTransactionRepository {
       utrNumber: utrNumber,
       payerName: payerName,
       paymentDate: paymentDate,
+      companyName: companyName,
+      ownerMobile: ownerMobile,
       proofId: proof.id,
       remark: remark,
       status: PaymentTransactionStatus.underReview,
@@ -88,6 +119,20 @@ class PaymentTransactionRepository {
     );
 
     await _dao.insert(transaction);
+
+    // Best-effort: the local row (and the WhatsApp screenshot the
+    // customer can still send as backup) is the real record even if
+    // this device is offline right now - a counter must never block a
+    // customer's payment submission. It reaches the Super Admin's
+    // cross-company queue once it does go through.
+    try {
+      await _collection
+          .doc(transaction.id)
+          .set(transaction.toFirestore())
+          .timeout(_firestoreTimeout);
+    } catch (error) {
+      debugPrint('Payment not yet visible to Super Admin (offline?): $error');
+    }
 
     await SecurityAuditRepository.instance.record(
       eventType: SecurityAuditType.subscriptionPaymentSubmitted,
@@ -112,14 +157,23 @@ class PaymentTransactionRepository {
     await _requireSuperAdmin();
 
     final now = DateTime.now().toIso8601String();
-
-    await _dao.update(
-      transaction.copyWith(
-        status: PaymentTransactionStatus.verified,
-        reviewedByMobileNumber: reviewerMobileNumber,
-        reviewedAt: now,
-      ),
+    final updated = transaction.copyWith(
+      status: PaymentTransactionStatus.verified,
+      reviewedByMobileNumber: reviewerMobileNumber,
+      reviewedAt: now,
     );
+
+    // Firestore first: the queue (and the company's own device, once
+    // it next reads) must agree this is verified before the
+    // subscription itself is activated below. Local dao.update() is a
+    // harmless no-op when this transaction was submitted from a
+    // different company's device - only its own install never had the
+    // row.
+    await _collection
+        .doc(transaction.id)
+        .set(updated.toFirestore())
+        .timeout(_firestoreTimeout);
+    await _dao.update(updated);
 
     await SubscriptionRepository.instance.activate(
       companyId: transaction.companyId,
@@ -148,15 +202,18 @@ class PaymentTransactionRepository {
     await _requireSuperAdmin();
 
     final now = DateTime.now().toIso8601String();
-
-    await _dao.update(
-      transaction.copyWith(
-        status: PaymentTransactionStatus.rejected,
-        reviewedByMobileNumber: reviewerMobileNumber,
-        reviewedAt: now,
-        rejectionReason: reason,
-      ),
+    final updated = transaction.copyWith(
+      status: PaymentTransactionStatus.rejected,
+      reviewedByMobileNumber: reviewerMobileNumber,
+      reviewedAt: now,
+      rejectionReason: reason,
     );
+
+    await _collection
+        .doc(transaction.id)
+        .set(updated.toFirestore())
+        .timeout(_firestoreTimeout);
+    await _dao.update(updated);
 
     await SubscriptionRepository.instance.returnToLimitedAfterRejection(
       transaction.companyId,

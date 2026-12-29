@@ -215,6 +215,30 @@ class AppDatabase {
         );
       }
     }
+    if (oldVersion < 9) {
+      // Denormalised onto the payment transaction, the same way
+      // SubscriptionModel already carries companyName/ownerMobile - so
+      // the Super Admin's cross-company queue shows whose payment this
+      // is without a second lookup. The table itself may not exist yet
+      // on a very old phone.
+      final columns = await db.rawQuery('PRAGMA table_info(payment_transactions)');
+      if (columns.isEmpty) {
+        await db.execute(Migrations.createPaymentTransactionTable);
+      } else {
+        await _addColumnIfMissing(
+          db,
+          'payment_transactions',
+          'company_name',
+          "ALTER TABLE payment_transactions ADD COLUMN company_name TEXT NOT NULL DEFAULT ''",
+        );
+        await _addColumnIfMissing(
+          db,
+          'payment_transactions',
+          'owner_mobile',
+          "ALTER TABLE payment_transactions ADD COLUMN owner_mobile TEXT NOT NULL DEFAULT ''",
+        );
+      }
+    }
   }
 
   /// Runs [alterSql] only if [table] does not already have [column] -

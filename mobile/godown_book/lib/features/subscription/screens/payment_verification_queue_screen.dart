@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme/brand.dart';
 import '../../../core/permissions/permission_service.dart';
 import '../../../core/subscription/super_admin_scope.dart';
 import '../data/payment_proof_dao.dart';
@@ -82,7 +83,10 @@ class _PaymentVerificationQueueScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Brand.paper,
       appBar: AppBar(
+        backgroundColor: Brand.navy,
+        foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () =>
@@ -104,28 +108,109 @@ class _PaymentVerificationQueueScreenState
                   ),
                 )
               : _pending.isEmpty
-                  ? const Center(child: Text('No payments awaiting review.'))
+                  ? RefreshIndicator(
+                      onRefresh: _load,
+                      child: ListView(
+                        children: const [
+                          SizedBox(height: 120),
+                          Icon(
+                            Icons.task_alt_outlined,
+                            size: 48,
+                            color: Brand.inkMuted,
+                          ),
+                          SizedBox(height: 12),
+                          Center(
+                            child: Text(
+                              'No payments awaiting review.',
+                              style: TextStyle(color: Brand.inkMuted),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
                   : RefreshIndicator(
                       onRefresh: _load,
                       child: ListView.builder(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(14),
                         itemCount: _pending.length,
                         itemBuilder: (context, index) {
                           final transaction = _pending[index];
 
-                          return Card(
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            child: ListTile(
-                              leading: const CircleAvatar(
-                                child: Icon(Icons.hourglass_top, size: 18),
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            child: Material(
+                              color: Brand.card,
+                              borderRadius: BorderRadius.circular(14),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(14),
+                                onTap: () => _openReview(transaction),
+                                child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(color: Brand.line),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 42,
+                                        height: 42,
+                                        decoration: BoxDecoration(
+                                          color: Brand.amberSoft,
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: const Icon(
+                                          Icons.hourglass_top,
+                                          size: 20,
+                                          color: Brand.amberInk,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              transaction.companyName.isNotEmpty
+                                                  ? transaction.companyName
+                                                  : (transaction.payerName
+                                                          .isNotEmpty
+                                                      ? transaction.payerName
+                                                      : 'Company'),
+                                              style: const TextStyle(
+                                                fontWeight: FontWeight.w700,
+                                                color: Brand.ink,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              'UTR: ${transaction.utrNumber}',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: Brand.inkMuted,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        '₹${transaction.amount.toStringAsFixed(0)}',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          color: Brand.navy,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 4),
+                                      const Icon(
+                                        Icons.chevron_right,
+                                        color: Brand.inkMuted,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                              title: Text(
-                                '${transaction.payerName}  •  ₹'
-                                '${transaction.amount.toStringAsFixed(0)}',
-                              ),
-                              subtitle: Text('UTR: ${transaction.utrNumber}'),
-                              trailing: const Icon(Icons.chevron_right),
-                              onTap: () => _openReview(transaction),
                             ),
                           );
                         },

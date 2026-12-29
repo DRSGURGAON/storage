@@ -687,6 +687,67 @@ describe('PDF usage counter', () => {
   });
 });
 
+describe('subscription payment transactions', () => {
+  const paymentDoc = (companyId, ownerUid, extra = {}) => ({
+    id: `txn-${companyId}`,
+    companyId,
+    subscriptionId: `sub-${companyId}`,
+    planId: 'PLAN_QUARTERLY',
+    method: 'MANUAL_UPI',
+    amount: 999,
+    utrNumber: 'UTR123456',
+    payerName: 'Rajesh Kumar',
+    paymentDate: '2026-09-01T00:00:00',
+    companyName: 'Sharma Packers',
+    ownerMobile: '9876500001',
+    remark: '',
+    status: 'UNDER_REVIEW',
+    reviewedByMobileNumber: null,
+    reviewedAt: null,
+    rejectionReason: null,
+    providerReference: null,
+    providerTransactionId: null,
+    createdAt: '2026-09-01T00:00:00',
+    ...extra,
+  });
+
+  it('a company submits its own payment and can read it back; never another company\'s', async () => {
+    const ref = doc(asA(), 'paymentTransactions', `txn-${COMPANY_A}`);
+    await assertSucceeds(setDoc(ref, paymentDoc(COMPANY_A, UID_A)));
+    await assertSucceeds(getDoc(ref));
+    await assertFails(getDoc(doc(asB(), 'paymentTransactions', `txn-${COMPANY_A}`)));
+    await assertFails(setDoc(doc(asB(), 'paymentTransactions', `txn-${COMPANY_A}`),
+      paymentDoc(COMPANY_A, UID_B)));
+  });
+
+  it('a company cannot submit itself as already verified, or list the whole queue', async () => {
+    await assertFails(setDoc(doc(asA(), 'paymentTransactions', `txn-${COMPANY_A}`),
+      paymentDoc(COMPANY_A, UID_A, { status: 'VERIFIED' })));
+    await assertFails(setDoc(doc(asA(), 'paymentTransactions', `txn-${COMPANY_A}`),
+      paymentDoc(COMPANY_A, UID_A, { reviewedAt: '2026-09-02T00:00:00' })));
+    await assertFails(getDocs(collection(asA(), 'paymentTransactions')));
+  });
+
+  it('only a Super Admin moves a payment to verified/rejected, across every company', async () => {
+    const ref = doc(asA(), 'paymentTransactions', `txn-${COMPANY_A}`);
+    await assertSucceeds(setDoc(ref, paymentDoc(COMPANY_A, UID_A)));
+    await assertSucceeds(getDocs(collection(asAdmin(), 'paymentTransactions')));
+    await assertFails(updateDoc(ref, { status: 'VERIFIED', reviewedAt: '2026-09-02T00:00:00' }));
+    await assertSucceeds(updateDoc(doc(asAdmin(), 'paymentTransactions', `txn-${COMPANY_A}`), {
+      status: 'VERIFIED', reviewedByMobileNumber: '9999999999', reviewedAt: '2026-09-02T00:00:00',
+    }));
+  });
+
+  it('a Super Admin can never change whose payment or how much it was for', async () => {
+    await assertSucceeds(setDoc(doc(asA(), 'paymentTransactions', `txn-${COMPANY_A}`),
+      paymentDoc(COMPANY_A, UID_A)));
+    const own = doc(asAdmin(), 'paymentTransactions', `txn-${COMPANY_A}`);
+    await assertFails(updateDoc(own, { amount: 1 }));
+    await assertFails(updateDoc(own, { companyId: COMPANY_B }));
+    await assertSucceeds(deleteDoc(own));
+  });
+});
+
 describe('one signed-in phone per number', () => {
   it('only the account itself reads or claims its device session', async () => {
     const own = doc(asA(), 'deviceSessions', UID_A);

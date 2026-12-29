@@ -24,19 +24,20 @@ import '../services/platform_settings_service.dart';
 import '../repositories/subscription_plan_repository.dart';
 import '../repositories/subscription_settings_repository.dart';
 import '../widgets/refer_earn_card.dart';
+import '../widgets/submit_payment_sheet.dart';
 import '../../../core/utils/number_format.dart';
 
 /// Subscription status, pricing plans, and a scannable UPI QR - the
-/// customer pays entirely off-app via their own UPI app, then sends
-/// the payment screenshot to the Super Admin's own WhatsApp/phone
-/// number shown here (SubscriptionSettingsModel's own doc comment:
-/// "subscription payment is completely off-app... There is no
-/// payment-processing field anywhere in this model"). This screen
-/// never collects, processes, or submits any payment itself - it only
-/// displays a static payment target, exactly like handing someone a
-/// printed UPI QR code. Only Super Admin (SuperAdminAuthorizeScreen)
-/// can move a subscription out of LIMITED after verifying that
-/// screenshot.
+/// customer pays entirely off-app via their own UPI app
+/// (SubscriptionSettingsModel's own doc comment: "subscription payment
+/// is completely off-app... There is no payment-processing field
+/// anywhere in this model" - still true, this screen never touches
+/// money). What happens after paying is the customer's choice: submit
+/// the UTR and a screenshot in-app (SubmitPaymentSheet ->
+/// PaymentTransactionRepository, surfaces in the Super Admin's Payment
+/// Verification Queue), or send the screenshot on WhatsApp as before.
+/// Either way, only Super Admin can move a subscription out of LIMITED
+/// after verifying the payment.
 class SubscriptionScreen extends StatefulWidget {
   const SubscriptionScreen({super.key});
 
@@ -505,6 +506,17 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               ),
               const SizedBox(height: 10),
             ],
+            if (_subscription != null && _plans.isNotEmpty) ...[
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: _submitPaymentForVerification,
+                  icon: const Icon(Icons.task_alt_outlined),
+                  label: const Text("I've Paid - Submit for Verification"),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
             if (whatsapp.isNotEmpty)
               SizedBox(
                 width: double.infinity,
@@ -623,6 +635,28 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _submitPaymentForVerification() async {
+    final subscription = _subscription;
+    if (subscription == null) return;
+
+    final submitted = await SubmitPaymentSheet.show(
+      context,
+      subscription: subscription,
+      plans: _plans,
+      company: _company,
+    );
+
+    if (!mounted || !submitted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          "Submitted! We'll activate your subscription once it's verified.",
+        ),
+        duration: Duration(seconds: 5),
+      ),
+    );
   }
 
   Widget _qrWidget() {

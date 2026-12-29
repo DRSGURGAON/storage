@@ -391,6 +391,44 @@ service cloud.firestore {
     }
 
     // ==========================
+    // Subscription payment transactions
+    // ==========================
+    //
+    // paymentTransactions/{transactionId}: a company's own submitted
+    // UPI payment, pending Super Admin verification (PaymentTransactionRepository).
+    // Only metadata lives here - amount, UTR, payer name, which plan -
+    // never the screenshot itself (kept device-local only; Section:
+    // "Do not expose payment screenshots publicly"). The Super Admin
+    // reviews it against their own bank statement and verifies or
+    // rejects; a company can submit and read its own, but can never
+    // mark its own payment verified.
+    match /paymentTransactions/{transactionId} {
+      allow get: if isSuperAdmin()
+        || (signedIn() && ownsCompany(existing().companyId));
+      allow list: if isSuperAdmin();
+
+      allow create: if signedIn()
+        && ownsCompany(incoming().companyId)
+        && incoming().id == transactionId
+        && incoming().status == 'UNDER_REVIEW'
+        && incoming().amount is number
+        && incoming().amount > 0
+        && isNonEmptyString(incoming().paymentDate)
+        && (incoming().reviewedByMobileNumber == null)
+        && (incoming().reviewedAt == null);
+
+      // Only a Super Admin moves a payment out of UNDER_REVIEW - a
+      // company resubmitting is a new document, never an edit of this
+      // one.
+      allow update: if isSuperAdmin()
+        && unchanged('companyId')
+        && unchanged('subscriptionId')
+        && unchanged('amount');
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // ==========================
     // Customer signature requests
     // ==========================
     //

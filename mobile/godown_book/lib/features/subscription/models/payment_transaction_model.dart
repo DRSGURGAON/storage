@@ -25,6 +25,13 @@ class PaymentTransactionModel {
   final String payerName;
   final String paymentDate;
 
+  /// Denormalised at submission time, the same way SubscriptionModel
+  /// carries companyName/ownerMobile - so the Super Admin's
+  /// cross-company queue can show whose payment this is without a
+  /// second lookup.
+  final String companyName;
+  final String ownerMobile;
+
   /// Path to the uploaded screenshot (Section 12) - see
   /// PaymentProofModel, stored via the existing CompanyImagePicker-style
   /// file-storage architecture (Section: "reuse existing... File
@@ -58,6 +65,8 @@ class PaymentTransactionModel {
     this.utrNumber = '',
     this.payerName = '',
     required this.paymentDate,
+    this.companyName = '',
+    this.ownerMobile = '',
     this.proofId,
     this.remark = '',
     this.status = PaymentTransactionStatus.underReview,
@@ -80,6 +89,8 @@ class PaymentTransactionModel {
       'utr_number': utrNumber,
       'payer_name': payerName,
       'payment_date': paymentDate,
+      'company_name': companyName,
+      'owner_mobile': ownerMobile,
       'proof_id': proofId,
       'remark': remark,
       'status': status.code,
@@ -103,6 +114,8 @@ class PaymentTransactionModel {
       utrNumber: map['utr_number'] as String? ?? '',
       payerName: map['payer_name'] as String? ?? '',
       paymentDate: map['payment_date'] as String? ?? '',
+      companyName: map['company_name'] as String? ?? '',
+      ownerMobile: map['owner_mobile'] as String? ?? '',
       proofId: map['proof_id'] as String?,
       remark: map['remark'] as String? ?? '',
       status: PaymentTransactionStatus.fromCode(map['status'] as String?),
@@ -131,6 +144,8 @@ class PaymentTransactionModel {
       utrNumber: utrNumber,
       payerName: payerName,
       paymentDate: paymentDate,
+      companyName: companyName,
+      ownerMobile: ownerMobile,
       proofId: proofId,
       remark: remark,
       status: status ?? this.status,
@@ -141,6 +156,63 @@ class PaymentTransactionModel {
       providerReference: providerReference,
       providerTransactionId: providerTransactionId,
       createdAt: createdAt,
+    );
+  }
+
+  /// Cross-company copy (Super Admin's queue): camelCase keys, same
+  /// convention as SubscriptionModel.toFirestore(). The screenshot
+  /// itself never leaves the submitting phone (Section: "Do not expose
+  /// payment screenshots publicly") - only this metadata syncs, which
+  /// is exactly what the Super Admin checks against their own bank
+  /// statement.
+  Map<String, dynamic> toFirestore() {
+    return {
+      'id': id,
+      'companyId': companyId,
+      'subscriptionId': subscriptionId,
+      'planId': planId,
+      'method': method.code,
+      'amount': amount,
+      'utrNumber': utrNumber,
+      'payerName': payerName,
+      'paymentDate': paymentDate,
+      'companyName': companyName,
+      'ownerMobile': ownerMobile,
+      'remark': remark,
+      'status': status.code,
+      'reviewedByMobileNumber': reviewedByMobileNumber,
+      'reviewedAt': reviewedAt,
+      'rejectionReason': rejectionReason,
+      'providerReference': providerReference,
+      'providerTransactionId': providerTransactionId,
+      'createdAt': createdAt,
+    };
+  }
+
+  factory PaymentTransactionModel.fromFirestore(
+    Map<String, dynamic> data,
+    String documentId,
+  ) {
+    return PaymentTransactionModel(
+      id: data['id'] as String? ?? documentId,
+      companyId: data['companyId'] as String? ?? '',
+      subscriptionId: data['subscriptionId'] as String? ?? '',
+      planId: data['planId'] as String? ?? '',
+      method: SubscriptionPaymentMethod.fromCode(data['method'] as String?),
+      amount: (data['amount'] as num?)?.toDouble() ?? 0,
+      utrNumber: data['utrNumber'] as String? ?? '',
+      payerName: data['payerName'] as String? ?? '',
+      paymentDate: data['paymentDate'] as String? ?? '',
+      companyName: data['companyName'] as String? ?? '',
+      ownerMobile: data['ownerMobile'] as String? ?? '',
+      remark: data['remark'] as String? ?? '',
+      status: PaymentTransactionStatus.fromCode(data['status'] as String?),
+      reviewedByMobileNumber: data['reviewedByMobileNumber'] as String?,
+      reviewedAt: data['reviewedAt'] as String?,
+      rejectionReason: data['rejectionReason'] as String?,
+      providerReference: data['providerReference'] as String?,
+      providerTransactionId: data['providerTransactionId'] as String?,
+      createdAt: data['createdAt'] as String? ?? '',
     );
   }
 }

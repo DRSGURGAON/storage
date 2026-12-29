@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/theme/brand.dart';
 import '../../../core/subscription/subscription_status.dart';
 import '../../../core/subscription/super_admin_scope.dart';
 import '../../company/services/app_id_counter_service.dart';
@@ -272,15 +273,7 @@ class _SuperAdminDashboardScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () =>
-              context.canPop() ? context.pop() : context.go('/dashboard'),
-        ),
-        title: const Text('Super Admin Dashboard'),
-        centerTitle: true,
-      ),
+      backgroundColor: Brand.paper,
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : !_isSuperAdmin
@@ -296,226 +289,387 @@ class _SuperAdminDashboardScreenState
               : RefreshIndicator(
               onRefresh: _load,
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.zero,
                 children: [
-                  // These figures come from getAllAcrossCompanies(),
-                  // which reads every company's subscription document
-                  // out of Firestore. The banner that used to sit here
-                  // said the opposite - that there was no cloud sync
-                  // and the numbers were this install's own - which
-                  // stopped being true when that method moved to
-                  // Firestore, and read as a fault on a screen that was
-                  // working correctly.
-                  Card(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    child: const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Row(
-                        children: [
-                          Icon(Icons.cloud_done_outlined, size: 18),
-                          SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Company figures are live for every company, '
-                              'read from the cloud. Pull down to refresh.',
-                              style: TextStyle(fontSize: 12),
+                  _header(context),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _loginsCard(),
+
+                        const SizedBox(height: 16),
+
+                        GridView.count(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                          childAspectRatio: 1.5,
+                          children: [
+                            _statTile(
+                              'Total Companies',
+                              '${_subscriptions.length}',
+                              icon: Icons.apartment_outlined,
+                              bg: Brand.skySoft,
+                              ink: Brand.skyInk,
                             ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  _loginsCard(),
-
-                  const SizedBox(height: 16),
-
-                  GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                    childAspectRatio: 1.6,
-                    children: [
-                      _statTile(
-                        'Total Companies',
-                        '${_subscriptions.length}',
-                      ),
-                      _statTile(
-                        'Active',
-                        '$_activeCount',
-                        color: Colors.green,
-                      ),
-                      _statTile(
-                        'Trial / Limited',
-                        '$_trialCount',
-                        color: Colors.blueGrey,
-                      ),
-                      _statTile(
-                        'Expiring Soon',
-                        '$_expiringSoonCount',
-                        color: Colors.orange,
-                      ),
-                      _statTile(
-                        'Expired',
-                        '$_expiredCount',
-                        color: Colors.red,
-                      ),
-                      _statTile(
-                        'Pending Payments',
-                        '${_pendingPayments.length}',
-                        color: Colors.deepOrange,
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.verified_user),
-                      title: const Text('Authorize Subscription'),
-                      subtitle: const Text(
-                        'Search by mobile number, then authorize/renew/'
-                        'extend/suspend/cancel',
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/super-admin/authorize'),
-                    ),
-                  ),
-
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.hourglass_top),
-                      title: const Text('Payment Verification Queue'),
-                      subtitle: Text(_pendingPayments.isEmpty
-                          ? 'Nothing awaiting review'
-                          : '${_pendingPayments.length} payment'
-                              '${_pendingPayments.length == 1 ? '' : 's'} '
-                              'awaiting review'),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (_pendingPayments.isNotEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.orange,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                '${_pendingPayments.length}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                            _statTile(
+                              'Active',
+                              '$_activeCount',
+                              icon: Icons.check_circle_outline,
+                              bg: Brand.mintSoft,
+                              ink: Brand.mintInk,
                             ),
-                          const Icon(Icons.chevron_right),
-                        ],
-                      ),
-                      onTap: () async {
-                        await context.push('/super-admin/payment-queue');
-                        _load();
-                      },
-                    ),
-                  ),
-
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(
-                        Icons.card_giftcard,
-                        color: Color(0xffB7791F),
-                      ),
-                      title: const Text('Refer & Earn'),
-                      subtitle: Text(
-                        '${_referred.length} referred • '
-                        '${_pendingReferrals.length} awaiting verification',
-                      ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (_pendingReferrals.isNotEmpty)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.orange,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Text(
-                                '${_pendingReferrals.length}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
+                            _statTile(
+                              'Trial / Limited',
+                              '$_trialCount',
+                              icon: Icons.hourglass_bottom_outlined,
+                              bg: Brand.chip,
+                              ink: Brand.navy,
                             ),
-                          const Icon(Icons.chevron_right),
-                        ],
-                      ),
-                      onTap: _showReferrals,
-                    ),
-                  ),
-
-                  Card(
-                    child: ListTile(
-                      leading: const Icon(Icons.tune),
-                      title: const Text('Plans & Settings'),
-                      subtitle: const Text(
-                        'Pricing, UPI/QR, demo limits, watermark',
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push('/super-admin/settings'),
-                    ),
-                  ),
-
-                  const SizedBox(height: 20),
-
-                  Text(
-                    'Companies',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-
-                  if (_subscriptions.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 16),
-                      child: Text('No subscription records yet.'),
-                    )
-                  else
-                    for (final subscription in _subscriptions)
-                      Card(
-                        child: ListTile(
-                          // A company that signed in but has not filled
-                          // its profile yet has no name - its internal
-                          // id told the Super Admin nothing.
-                          title: Text(
-                            subscription.companyName.isNotEmpty
-                                ? subscription.companyName
-                                : 'Company name not set yet',
-                            style: subscription.companyName.isNotEmpty
-                                ? null
-                                : const TextStyle(fontStyle: FontStyle.italic),
-                          ),
-                          subtitle: Text(_companySubtitle(subscription)),
-                          onTap: () => context.push(
-                            '/super-admin/company-detail',
-                            extra: subscription,
-                          ),
+                            _statTile(
+                              'Expiring Soon',
+                              '$_expiringSoonCount',
+                              icon: Icons.access_time,
+                              bg: Brand.amberSoft,
+                              ink: Brand.amberInk,
+                            ),
+                            _statTile(
+                              'Expired',
+                              '$_expiredCount',
+                              icon: Icons.cancel_outlined,
+                              bg: Brand.coralSoft,
+                              ink: Brand.coralInk,
+                            ),
+                            _statTile(
+                              'Pending Payments',
+                              '${_pendingPayments.length}',
+                              icon: Icons.pending_actions_outlined,
+                              bg: Brand.coralSoft,
+                              ink: Brand.coralDeep,
+                            ),
+                          ],
                         ),
-                      ),
+
+                        const SizedBox(height: 20),
+
+                        _sectionTitle('Admin Tools'),
+                        const SizedBox(height: 10),
+
+                        _actionTile(
+                          icon: Icons.verified_user_outlined,
+                          iconBg: Brand.navy,
+                          title: 'Authorize Subscription',
+                          subtitle: 'Search by mobile number, then authorize/'
+                              'renew/extend/suspend/cancel',
+                          onTap: () => context.push('/super-admin/authorize'),
+                        ),
+                        const SizedBox(height: 10),
+
+                        _actionTile(
+                          icon: Icons.hourglass_top_outlined,
+                          iconBg: Brand.coralDeep,
+                          title: 'Payment Verification Queue',
+                          subtitle: _pendingPayments.isEmpty
+                              ? 'Nothing awaiting review'
+                              : '${_pendingPayments.length} payment'
+                                  '${_pendingPayments.length == 1 ? '' : 's'} '
+                                  'awaiting review',
+                          badge: _pendingPayments.isEmpty
+                              ? null
+                              : '${_pendingPayments.length}',
+                          onTap: () async {
+                            await context.push('/super-admin/payment-queue');
+                            _load();
+                          },
+                        ),
+                        const SizedBox(height: 10),
+
+                        _actionTile(
+                          icon: Icons.card_giftcard,
+                          iconBg: const Color(0xffB7791F),
+                          title: 'Refer & Earn',
+                          subtitle: '${_referred.length} referred  •  '
+                              '${_pendingReferrals.length} awaiting '
+                              'verification',
+                          badge: _pendingReferrals.isEmpty
+                              ? null
+                              : '${_pendingReferrals.length}',
+                          onTap: _showReferrals,
+                        ),
+                        const SizedBox(height: 10),
+
+                        _actionTile(
+                          icon: Icons.tune,
+                          iconBg: Brand.inkMuted,
+                          title: 'Plans & Settings',
+                          subtitle:
+                              'Pricing, UPI/QR, demo limits, watermark',
+                          onTap: () => context.push('/super-admin/settings'),
+                        ),
+
+                        const SizedBox(height: 20),
+
+                        _sectionTitle('Companies'),
+                        const SizedBox(height: 10),
+
+                        if (_subscriptions.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Text('No subscription records yet.'),
+                          )
+                        else
+                          for (final subscription in _subscriptions)
+                            _companyTile(subscription),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.only(
+        bottomLeft: Radius.circular(28),
+        bottomRight: Radius.circular(28),
+      ),
+      child: Container(
+        padding: EdgeInsets.fromLTRB(
+          16,
+          MediaQuery.of(context).padding.top + 12,
+          16,
+          22,
+        ),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Brand.navy, Brand.navyDeep],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Row(
+          children: [
+            IconButton(
+              icon: const Icon(Icons.arrow_back, color: Colors.white),
+              onPressed: () =>
+                  context.canPop() ? context.pop() : context.go('/dashboard'),
+            ),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Super Admin',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: Brand.inkOnNavyMuted,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const Text(
+                    'Platform Dashboard',
+                    style: TextStyle(
+                      fontSize: 20,
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.shield_outlined, color: Brand.green),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.w800,
+        color: Brand.ink,
+      ),
+    );
+  }
+
+  Widget _actionTile({
+    required IconData icon,
+    required Color iconBg,
+    required String title,
+    required String subtitle,
+    String? badge,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Brand.card,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Brand.line),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: Colors.white, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: Brand.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Brand.inkMuted,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              if (badge != null)
+                Container(
+                  margin: const EdgeInsets.only(right: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Brand.coralDeep,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    badge,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              const Icon(Icons.chevron_right, color: Brand.inkMuted),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _companyTile(SubscriptionModel subscription) {
+    final (statusBg, statusInk) = switch (subscription.status) {
+      _ when _isLive(subscription) => (Brand.mintSoft, Brand.mintInk),
+      SubscriptionStatus.limited => (Brand.chip, Brand.navy),
+      _ => (Brand.coralSoft, Brand.coralInk),
+    };
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Brand.card,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => context.push(
+            '/super-admin/company-detail',
+            extra: subscription,
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Brand.line),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        subscription.companyName.isNotEmpty
+                            ? subscription.companyName
+                            : 'Company name not set yet',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontStyle: subscription.companyName.isNotEmpty
+                              ? FontStyle.normal
+                              : FontStyle.italic,
+                          color: Brand.ink,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        _companySubtitle(subscription),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          color: Brand.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: statusBg,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    subscription.status.label,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: statusInk,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -535,61 +689,84 @@ class _SuperAdminDashboardScreenState
   Widget _loginsCard() {
     final users = _appUsers;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              users == null ? '-' : '${users.length}',
-              style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: Brand.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Brand.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            users == null ? '-' : '${users.length}',
+            style: const TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              color: Brand.navy,
             ),
-            const SizedBox(height: 2),
-            Text(
-              'Downloaded and logged in',
-              style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 2),
+          const Text(
+            'Downloaded and logged in',
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: Brand.ink,
             ),
-            const SizedBox(height: 8),
-            Text(
-              users == null
-                  ? 'Could not read the login list. Pull down to try again.'
-                  : 'Someone who logged in on an older version is counted '
-                      'the next time they open the app.',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            users == null
+                ? 'Could not read the login list. Pull down to try again.'
+                : 'Someone who logged in on an older version is counted '
+                    'the next time they open the app.',
+            style: const TextStyle(fontSize: 12, color: Brand.inkMuted),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _statTile(String label, String value, {Color? color}) {
+  Widget _statTile(
+    String label,
+    String value, {
+    required IconData icon,
+    required Color bg,
+    required Color ink,
+  }) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Icon(icon, size: 18, color: ink),
+          const SizedBox(height: 6),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: color,
+              fontWeight: FontWeight.w800,
+              color: ink,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: Colors.grey),
+            style: TextStyle(
+              fontSize: 11.5,
+              color: ink.withValues(alpha: 0.85),
+              fontWeight: FontWeight.w600,
+            ),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
