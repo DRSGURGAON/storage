@@ -57,15 +57,26 @@ class _SuperAdminDashboardScreenState
   /// shows here within seconds, without pulling to refresh.
   StreamSubscription<List<SubscriptionModel>>? _live;
 
+  final _companySearchController = TextEditingController();
+  String _companyQuery = '';
+
+  /// null = All. Otherwise one of the four buckets the stat tiles
+  /// above already count, so a tap on a tile and this filter agree.
+  String? _companyFilter;
+
   @override
   void initState() {
     super.initState();
+    _companySearchController.addListener(() {
+      setState(() => _companyQuery = _companySearchController.text.trim());
+    });
     Future.microtask(_load);
   }
 
   @override
   void dispose() {
     _live?.cancel();
+    _companySearchController.dispose();
     super.dispose();
   }
 
@@ -259,16 +270,44 @@ class _SuperAdminDashboardScreenState
     );
   }
 
-  /// Live, with the last day within the largest expiry-warning window.
-  int get _expiringSoonCount {
+  bool _isExpiringSoon(SubscriptionModel s) {
+    final last = s.expiresOn;
+    if (!_isLive(s) || last == null) return false;
     final today = DateTime.now();
     final start = DateTime(today.year, today.month, today.day);
-    return _subscriptions.where((s) {
-      final last = s.expiresOn;
-      if (!_isLive(s) || last == null) return false;
-      return last.difference(start).inDays <= _warningDays;
-    }).length;
+    return last.difference(start).inDays <= _warningDays;
   }
+
+  /// Live, with the last day within the largest expiry-warning window.
+  int get _expiringSoonCount => _subscriptions.where(_isExpiringSoon).length;
+
+  bool _matchesFilter(SubscriptionModel s) {
+    switch (_companyFilter) {
+      case 'active':
+        return _isLive(s);
+      case 'trial':
+        return s.status == SubscriptionStatus.limited;
+      case 'expiring':
+        return _isExpiringSoon(s);
+      case 'expired':
+        return s.status == SubscriptionStatus.expired ||
+            (s.status.grantsFullAccess && s.hasLapsed);
+      default:
+        return true;
+    }
+  }
+
+  bool _matchesQuery(SubscriptionModel s) {
+    if (_companyQuery.isEmpty) return true;
+    final query = _companyQuery.toLowerCase();
+    return s.companyName.toLowerCase().contains(query) ||
+        s.ownerMobile.contains(query) ||
+        s.companyCode.toLowerCase().contains(query) ||
+        s.companyId.toLowerCase().contains(query);
+  }
+
+  List<SubscriptionModel> get _visibleCompanies =>
+      _subscriptions.where((s) => _matchesFilter(s) && _matchesQuery(s)).toList();
 
   @override
   Widget build(BuildContext context) {
@@ -416,13 +455,50 @@ class _SuperAdminDashboardScreenState
                         _sectionTitle('Companies'),
                         const SizedBox(height: 10),
 
+                        if (_subscriptions.isNotEmpty) ...[
+                          TextField(
+                            controller: _companySearchController,
+                            decoration: InputDecoration(
+                              hintText: 'Search by name, mobile or App ID',
+                              prefixIcon: const Icon(Icons.search),
+                              suffixIcon: _companyQuery.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      icon: const Icon(Icons.clear),
+                                      onPressed: _companySearchController.clear,
+                                    ),
+                              isDense: true,
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            height: 34,
+                            child: ListView(
+                              scrollDirection: Axis.horizontal,
+                              children: [
+                                _filterChip('All', null),
+                                _filterChip('Active', 'active'),
+                                _filterChip('Trial', 'trial'),
+                                _filterChip('Expiring', 'expiring'),
+                                _filterChip('Expired', 'expired'),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+
                         if (_subscriptions.isEmpty)
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 16),
                             child: Text('No subscription records yet.'),
                           )
+                        else if (_visibleCompanies.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            child: Text('No company matches this search/filter.'),
+                          )
                         else
-                          for (final subscription in _subscriptions)
+                          for (final subscription in _visibleCompanies)
                             _companyTile(subscription),
                       ],
                     ),
@@ -505,6 +581,26 @@ class _SuperAdminDashboardScreenState
         fontSize: 15,
         fontWeight: FontWeight.w800,
         color: Brand.ink,
+      ),
+    );
+  }
+
+  Widget _filterChip(String label, String? value) {
+    final selected = _companyFilter == value;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => setState(() => _companyFilter = value),
+        selectedColor: Brand.navy,
+        labelStyle: TextStyle(
+          color: selected ? Colors.white : Brand.ink,
+          fontWeight: FontWeight.w700,
+          fontSize: 12.5,
+        ),
+        backgroundColor: Brand.chip,
+        side: BorderSide(color: selected ? Brand.navy : Brand.line),
       ),
     );
   }
