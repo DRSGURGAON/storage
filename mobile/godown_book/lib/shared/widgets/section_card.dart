@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme/brand.dart';
+
 class SectionCard extends StatelessWidget {
   const SectionCard({
     super.key,
@@ -15,9 +17,12 @@ class SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      elevation: 2,
+      elevation: 0,
       margin: const EdgeInsets.symmetric(vertical: 10),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Brand.line),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
@@ -25,13 +30,22 @@ class SectionCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(icon, size: 24),
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Brand.skySoft,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(icon, size: 19, color: Brand.skyInk),
+                ),
                 const SizedBox(width: 10),
                 Text(
                   title,
                   style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.w800,
+                    color: Brand.ink,
                   ),
                 ),
               ],

@@ -12,6 +12,7 @@ import '../../storage_booking/repositories/storage_booking_repository.dart';
 import '../models/customer_model.dart';
 import '../repositories/customer_repository.dart';
 import '../../../core/utils/number_format.dart';
+import '../../../app/theme/brand.dart';
 
 /// One customer, and everything an operator does for them: what is in
 /// storage, what they owe, and the six things they can make next.
@@ -144,21 +145,55 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
   }
 
   Widget _contactCard(CustomerModel customer) {
+    final initial = customer.customerName.trim().isEmpty
+        ? '?'
+        : customer.customerName.trim()[0].toUpperCase();
+
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(customer.customerName,
-                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: const BoxDecoration(
+                    color: Brand.skySoft,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    initial,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                      color: Brand.skyInk,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    customer.customerName,
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: Brand.ink,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             if (customer.mobileNumber.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(customer.mobileNumber, style: const TextStyle(fontSize: 15)),
+              const SizedBox(height: 10),
+              Text(customer.mobileNumber, style: const TextStyle(fontSize: 15, color: Brand.ink)),
             ],
             if (customer.fullAddress.isNotEmpty) ...[
               const SizedBox(height: 2),
-              Text(customer.fullAddress, style: const TextStyle(color: Colors.grey)),
+              Text(customer.fullAddress, style: const TextStyle(color: Brand.inkMuted)),
             ],
             if (customer.mobileNumber.isNotEmpty) ...[
               const SizedBox(height: 12),
@@ -197,19 +232,27 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
     final advance = balance?.advance ?? 0;
     final since = _storedSince;
 
-    return Card(
-      color: Theme.of(context).colorScheme.surfaceContainerHighest,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
+    return Container(
+      decoration: BoxDecoration(
+        color: Brand.paper,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Brand.line),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('STORAGE',
-                style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5, fontSize: 12)),
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.5,
+                  fontSize: 12,
+                  color: Brand.inkMuted,
+                )),
             const SizedBox(height: 10),
             if (_openStorage.isEmpty)
               const Text('Nothing in storage right now.',
-                  style: TextStyle(color: Colors.grey))
+                  style: TextStyle(color: Brand.inkMuted))
             else ...[
               _line(Icons.inventory_2_outlined,
                   '${_qty(_itemsInStorage)} items / boxes'),
@@ -226,16 +269,15 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
             const SizedBox(height: 8),
             if (outstanding > 0)
               _line(Icons.error_outline, 'Outstanding ${formatRupees(outstanding)}',
-                  color: Colors.red.shade700)
+                  color: Brand.coralInk)
             else if (advance > 0)
               _line(Icons.savings_outlined, 'Advance with us ${formatRupees(advance)}',
-                  color: Colors.green.shade700)
+                  color: Brand.mintInk)
             else
               _line(Icons.check_circle_outline, 'Nothing outstanding',
-                  color: Colors.green.shade700),
+                  color: Brand.mintInk),
           ],
         ),
-      ),
     );
   }
 
@@ -244,7 +286,7 @@ class _CustomerDetailScreenState extends State<CustomerDetailScreen> {
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: color ?? Colors.grey.shade700),
+          Icon(icon, size: 18, color: color ?? Brand.inkMuted),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

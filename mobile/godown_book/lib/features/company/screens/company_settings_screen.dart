@@ -26,6 +26,7 @@ import '../widgets/legal_information_card.dart';
 import '../widgets/live_preview_card.dart';
 import '../widgets/save_button.dart';
 import '../widgets/upi_details_card.dart';
+import '../../../app/theme/brand.dart';
 
 class CompanySettingsScreen extends ConsumerStatefulWidget {
   const CompanySettingsScreen({super.key});
@@ -408,7 +409,7 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
                             children: [
                               const Text(
                                 'Your Customer ID',
-                                style: TextStyle(fontSize: 12, color: Colors.grey),
+                                style: TextStyle(fontSize: 12, color: Brand.inkMuted),
                               ),
                               Text(
                                 companyCode!,
@@ -530,7 +531,7 @@ class _CompanySettingsScreenState extends ConsumerState<CompanySettingsScreen> {
                         "not the data or totals on any of them.",
                         style: Theme.of(
                           context,
-                        ).textTheme.bodySmall?.copyWith(color: Colors.grey),
+                        ).textTheme.bodySmall?.copyWith(color: Brand.inkMuted),
                       ),
                       const SizedBox(height: 12),
                       DropdownButtonFormField<DocumentTheme>(

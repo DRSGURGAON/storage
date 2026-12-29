@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../../app/theme/brand.dart';
 
 /// Logo (uploaded) + Signature (drawn in-app) + Stamp (uploaded).
 class BrandingCard extends StatelessWidget {
@@ -108,7 +109,7 @@ class BrandingCard extends StatelessWidget {
           child: Container(
             height: 150,
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
+              border: Border.all(color: Brand.line),
               borderRadius: BorderRadius.circular(12),
             ),
             child: !hasImage
@@ -139,7 +140,7 @@ class BrandingCard extends StatelessWidget {
             icon: const Icon(Icons.delete_outline, size: 18),
             label: const Text("Remove"),
             style: TextButton.styleFrom(
-              foregroundColor: Colors.red,
+              foregroundColor: Brand.coralInk,
               padding: EdgeInsets.zero,
               minimumSize: const Size(0, 32),
               tapTargetSize: MaterialTapTargetSize.shrinkWrap,

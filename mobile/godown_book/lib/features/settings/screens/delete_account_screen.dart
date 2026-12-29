@@ -7,6 +7,7 @@ import '../../../core/auth/auth_session.dart';
 import '../../../core/tenant/tenant_scope.dart';
 import '../../auth/services/firebase_phone_auth_service.dart';
 import '../../auth/services/otp_auth_service.dart';
+import '../../../app/theme/brand.dart';
 
 /// Google Play's own Account Deletion Requirement
 /// (support.google.com/googleplay/android-developer/answer/13327111):
@@ -63,7 +64,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: Brand.coralInk),
             child: const Text('Delete Account'),
           ),
         ],
@@ -232,7 +233,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 48),
+        const Icon(Icons.warning_amber_rounded, color: Brand.coralInk, size: 48),
         const SizedBox(height: 16),
         const Text(
           'This action is permanent',
@@ -275,13 +276,13 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         ),
         if (_reauthError != null) ...[
           const SizedBox(height: 8),
-          Text(_reauthError!, style: const TextStyle(color: Colors.red)),
+          Text(_reauthError!, style: const TextStyle(color: Brand.coralInk)),
         ],
         const SizedBox(height: 16),
         SizedBox(
           height: 50,
           child: FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: Brand.coralInk),
             onPressed: (_understood && !_working) ? _confirmDelete : null,
             child: _working
                 ? const SizedBox(
@@ -335,7 +336,7 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         SizedBox(
           height: 50,
           child: FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(backgroundColor: Brand.coralInk),
             onPressed: _working ? null : _submitReauthAndDelete,
             child: _working
                 ? const SizedBox(

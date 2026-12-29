@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'signature_pad.dart';
+import '../../../app/theme/brand.dart';
 
 /// Full-screen "Draw Signature" flow: pad, Clear, and Save (which
 /// pops with the exported PNG bytes, or null if the user cancels).
@@ -96,7 +97,7 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
             child: Text(
               'Draw your authorised signature below',
               style: TextStyle(
-                color: Colors.grey.shade600,
+                color: Brand.inkMuted,
                 fontSize: 11,
               ),
             ),
@@ -114,7 +115,7 @@ class _SignaturePadDialogState extends State<SignaturePadDialog> {
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey.shade400),
+                    border: Border.all(color: Brand.line),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   clipBehavior: Clip.antiAlias,

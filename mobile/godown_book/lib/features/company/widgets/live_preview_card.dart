@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../../app/theme/brand.dart';
 
 class LivePreviewCard extends StatelessWidget {
   const LivePreviewCard({
@@ -52,8 +53,8 @@ class LivePreviewCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.grey.shade50,
-                border: Border.all(color: Colors.grey.shade300),
+                color: Brand.paper,
+                border: Border.all(color: Brand.line),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
@@ -117,7 +118,7 @@ class LivePreviewCard extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: tagLine.trim().isEmpty ? Colors.grey : null,
+                      color: tagLine.trim().isEmpty ? Brand.inkMuted : null,
                     ),
                   ),
 
@@ -126,7 +127,7 @@ class LivePreviewCard extends StatelessWidget {
                   Text(
                     "This preview will appear on Warehouse Receipt, Rent Bill, Money Receipt and Delivery Order.",
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                    style: TextStyle(color: Brand.inkMuted, fontSize: 12),
                   ),
                 ],
               ),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/contact/contact_launcher.dart';
 import '../models/customer_model.dart';
 import '../repositories/customer_repository.dart';
+import '../../../app/theme/brand.dart';
 
 /// The Customer master - search, add, edit, deactivate.
 class CustomerListScreen extends StatefulWidget {
@@ -177,7 +178,6 @@ class _CustomerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final initial = customer.customerName.trim().isEmpty
         ? '?'
         : customer.customerName.trim()[0].toUpperCase();
@@ -186,17 +186,28 @@ class _CustomerCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(
         onTap: onTap,
-        leading: CircleAvatar(
-          backgroundColor:
-              customer.isActive ? scheme.primaryContainer : Colors.grey.shade300,
-          foregroundColor:
-              customer.isActive ? scheme.onPrimaryContainer : Colors.grey,
-          child: Text(initial),
+        leading: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: customer.isActive ? Brand.skySoft : Brand.chip,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            initial,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 16,
+              color: customer.isActive ? Brand.skyInk : Brand.inkMuted,
+            ),
+          ),
         ),
         title: Text(
           customer.customerName,
           style: TextStyle(
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
+            color: Brand.ink,
             decoration: customer.isActive ? null : TextDecoration.lineThrough,
           ),
         ),
@@ -208,6 +219,7 @@ class _CustomerCard extends StatelessWidget {
           ].join('  •  '),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Brand.inkMuted),
         ),
         trailing: PopupMenuButton<String>(
           onSelected: (value) {
@@ -255,11 +267,23 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.people_outline, size: 56, color: Colors.grey.shade400),
-            const SizedBox(height: 12),
+            Container(
+              width: 72,
+              height: 72,
+              decoration: const BoxDecoration(
+                color: Brand.chip,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.people_outline,
+                size: 32,
+                color: Brand.inkMuted,
+              ),
+            ),
+            const SizedBox(height: 14),
             Text(
               hasAny ? 'No customers match your search.' : 'No customers yet.',
-              style: const TextStyle(color: Colors.grey),
+              style: const TextStyle(color: Brand.inkMuted),
               textAlign: TextAlign.center,
             ),
             if (!hasAny) ...[
@@ -267,7 +291,7 @@ class _EmptyState extends StatelessWidget {
               const Text(
                 'Customers are also added automatically when you issue a '
                 'Warehouse Receipt.',
-                style: TextStyle(color: Colors.grey, fontSize: 12),
+                style: TextStyle(color: Brand.inkMuted, fontSize: 12),
                 textAlign: TextAlign.center,
               ),
             ],

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/storage_location_model.dart';
 import '../repositories/storage_location_repository.dart';
 import '../widgets/master_list_screen.dart';
+import '../../../app/theme/brand.dart';
 
 /// Masters -> Storage Locations: the halls, rooms, racks and bays goods
 /// are kept in. Picked on a Warehouse Receipt so the goods can be
@@ -150,7 +151,7 @@ class _StorageLocationScreenState extends State<StorageLocationScreen> {
             child: const Text('Cancel'),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: Brand.coralInk),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Remove'),
           ),
@@ -179,7 +180,7 @@ class _StorageLocationScreenState extends State<StorageLocationScreen> {
                       'No locations yet. Add the halls, rooms or racks of '
                       'your godown so each receipt can say where the goods are.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.grey),
+                      style: TextStyle(color: Brand.inkMuted),
                     ),
                   ),
                 )
