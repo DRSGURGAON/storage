@@ -7,6 +7,7 @@ import '../models/role_model.dart';
 import '../models/user_model.dart';
 import '../repositories/role_repository.dart';
 import '../repositories/user_repository.dart';
+import '../../../app/theme/brand.dart';
 
 /// Users & Roles management - deliberately minimal per the task's own
 /// "do not overbuild the UI" instruction: view users, assign a role,
@@ -367,7 +368,7 @@ class _UsersRolesScreenState extends State<UsersRolesScreen> {
                           '${1 + _users.where((u) => u.isActive).length} of '
                           '$_teamLimit team members used (owner included)',
                           style: const TextStyle(
-                              fontSize: 11.5, color: Colors.grey),
+                              fontSize: 11.5, color: Brand.inkMuted),
                         ),
                       ],
                     ),
@@ -384,7 +385,7 @@ class _UsersRolesScreenState extends State<UsersRolesScreen> {
                     padding: EdgeInsets.symmetric(vertical: 16),
                     child: Text(
                       'No users added yet.',
-                      style: TextStyle(color: Colors.grey),
+                      style: TextStyle(color: Brand.inkMuted),
                     ),
                   ),
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/contact/whatsapp_templates.dart';
+import '../../../app/theme/brand.dart';
 
 /// Settings > WhatsApp Messages: the owner writes, in any language, the
 /// messages the app pre-fills - with a document, a payment reminder, a
@@ -131,7 +132,7 @@ class _WhatsAppMessagesScreenState extends State<WhatsAppMessagesScreen> {
             ),
             const SizedBox(height: 10),
             const Text('Preview',
-                style: TextStyle(fontSize: 12, color: Colors.black54)),
+                style: TextStyle(fontSize: 12, color: Brand.inkMuted)),
             const SizedBox(height: 4),
             Container(
               width: double.infinity,
@@ -167,7 +168,7 @@ class _WhatsAppMessagesScreenState extends State<WhatsAppMessagesScreen> {
                     'Hinglish or English. Tap a placeholder to insert it; '
                     'a line whose details are empty is left out '
                     'automatically.',
-                    style: TextStyle(fontSize: 12.5, color: Colors.black54),
+                    style: TextStyle(fontSize: 12.5, color: Brand.inkMuted),
                   ),
                 ),
                 for (final kind in WhatsAppMessageKind.values) _editor(kind),

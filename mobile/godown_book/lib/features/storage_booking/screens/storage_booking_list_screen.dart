@@ -234,7 +234,7 @@ Color statusColor(StorageStatus status) => switch (status) {
       StorageStatus.inStorage => const Color(0xff0D47A1),
       StorageStatus.partiallyReleased => const Color(0xffB35C00),
       StorageStatus.released => const Color(0xff2E7D32),
-      StorageStatus.cancelled => Colors.grey,
+      StorageStatus.cancelled => Brand.inkMuted,
     };
 
 class _StatusChip extends StatelessWidget {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../models/kyc_submission_model.dart';
 import '../repositories/kyc_repository.dart';
+import '../../../app/theme/brand.dart';
 
 /// The Super Admin's KYC review card for one company - status, tap to
 /// view each document (pinch-zoom), Approve / Reject for pending
@@ -168,16 +169,16 @@ class _KycReviewCardState extends State<KycReviewCard> {
           padding: EdgeInsets.all(12),
           child: Text(
             'No KYC submitted yet (or the server is unreachable).',
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: Brand.inkMuted),
           ),
         ),
       );
     }
 
     final statusColor = switch (kyc.status) {
-      KycStatus.approved => Colors.green,
-      KycStatus.rejected => Colors.red,
-      _ => Colors.orange,
+      KycStatus.approved => Brand.mintInk,
+      KycStatus.rejected => Brand.coralInk,
+      _ => Brand.amberInk,
     };
 
     return Card(
@@ -258,7 +259,7 @@ class _KycReviewCardState extends State<KycReviewCard> {
                       onPressed:
                           _acting ? null : () => _review(approve: false),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red,
+                        foregroundColor: Brand.coralInk,
                       ),
                       icon: const Icon(Icons.close, size: 18),
                       label: const Text('Reject'),

@@ -9,6 +9,7 @@ import '../../billing/models/payment_model.dart';
 import '../../quotation/models/quotation_model.dart';
 import '../services/money_reports.dart';
 import '../../../core/contact/whatsapp_templates.dart';
+import '../../../app/theme/brand.dart';
 
 // The money reports (the same set Bill N Bilty has, for a godown):
 // Customer Ledger, Outstanding, Payment / Collection, GST Summary, Bill
@@ -148,7 +149,7 @@ class _Tile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, color: Colors.black54)),
+          Text(label, style: const TextStyle(fontSize: 12, color: Brand.inkMuted)),
           const SizedBox(height: 4),
           Text(
             value,
@@ -565,7 +566,7 @@ class _GstState extends _ReportState<GstSummaryReportScreen> {
                                 fontWeight: FontWeight.w700, fontSize: 15)),
                       ),
                       Text('${m.billCount} bill${m.billCount == 1 ? '' : 's'}',
-                          style: const TextStyle(color: Colors.black54)),
+                          style: const TextStyle(color: Brand.inkMuted)),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -586,7 +587,7 @@ class _GstState extends _ReportState<GstSummaryReportScreen> {
             child: Text(
               'From the bills on this phone. Check with your CA before '
               'filing; the Excel file has a bill-wise sheet with GSTINs.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              style: TextStyle(fontSize: 12, color: Brand.inkMuted),
             ),
           ),
       ],

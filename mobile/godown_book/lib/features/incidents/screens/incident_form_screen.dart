@@ -12,6 +12,7 @@ import '../../storage_booking/repositories/storage_booking_repository.dart';
 import '../../storage_booking/repositories/storage_photo_repository.dart';
 import '../models/incident_model.dart';
 import '../repositories/incident_repository.dart';
+import '../../../app/theme/brand.dart';
 
 /// Writing down what went wrong, the day it went wrong. Short fields,
 /// a photo button, and nothing that needs explaining.
@@ -285,7 +286,7 @@ class _IncidentFormScreenState extends State<IncidentFormScreen> {
             const Text('Photos',
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
             const Text('Photos taken today are what an insurer asks for.',
-                style: TextStyle(fontSize: 12, color: Colors.black54)),
+                style: TextStyle(fontSize: 12, color: Brand.inkMuted)),
             const SizedBox(height: 12),
             if (_photos.isNotEmpty)
               SizedBox(

@@ -9,6 +9,7 @@ import '../quotation/models/quotation_model.dart';
 import '../quotation/repositories/quotation_repository.dart';
 import '../quotation/widgets/make_storage_receipt_confirm.dart';
 import 'follow_up_service.dart';
+import '../../app/theme/brand.dart';
 
 final _inr = NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
 
@@ -98,7 +99,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
               padding: EdgeInsets.fromLTRB(20, 4, 20, 0),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Text('Call again', style: TextStyle(color: Colors.black54)),
+                child: Text('Call again', style: TextStyle(color: Brand.inkMuted)),
               ),
             ),
             ListTile(
@@ -213,7 +214,7 @@ class _FollowUpsScreenState extends State<FollowUpsScreen> {
                       Text(call.customerName,
                           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
                       Text(call.detail,
-                          style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
+                          style: const TextStyle(fontSize: 12.5, color: Brand.inkMuted)),
                     ],
                   ),
                 ),

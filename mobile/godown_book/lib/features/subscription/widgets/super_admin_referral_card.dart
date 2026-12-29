@@ -4,6 +4,7 @@ import '../../company/services/app_id_counter_service.dart';
 import '../models/subscription_model.dart';
 import '../repositories/subscription_repository.dart';
 import 'referral_review_dialog.dart';
+import '../../../app/theme/brand.dart';
 
 /// Super Admin > company details: everything about Refer & Earn for one
 /// company - who referred it and the status of that referral, whom it
@@ -169,7 +170,7 @@ class _SuperAdminReferralCardState extends State<SuperAdminReferralCard> {
     final (statusText, statusColor) = _sub.referralRewarded
         ? ('Verified - bonus given', _green)
         : _sub.referralRejected
-            ? ('Not genuine - no bonus', Colors.red)
+            ? ('Not genuine - no bonus', Brand.coralInk)
             : ('Awaiting verification', _orange);
 
     return Card(
@@ -204,7 +205,7 @@ class _SuperAdminReferralCardState extends State<SuperAdminReferralCard> {
             const SizedBox(height: 4),
             if (_sub.referredBy.isEmpty)
               const Text('Nobody - no referral code entered.',
-                  style: TextStyle(color: Colors.grey))
+                  style: TextStyle(color: Brand.inkMuted))
             else ...[
               Text(
                 _referrer == null
@@ -221,7 +222,7 @@ class _SuperAdminReferralCardState extends State<SuperAdminReferralCard> {
               if (!_loading && !_loadFailed && _referrer == null)
                 const Text(
                   'No company is registered with this App ID.',
-                  style: TextStyle(fontSize: 12.5, color: Colors.red),
+                  style: TextStyle(fontSize: 12.5, color: Brand.coralInk),
                 ),
               const SizedBox(height: 6),
               _statusChip(statusText, statusColor),
@@ -230,7 +231,7 @@ class _SuperAdminReferralCardState extends State<SuperAdminReferralCard> {
                 const Text(
                   'Confirm the referral with the referring company, then '
                   'approve it to give them 1 month free.',
-                  style: TextStyle(fontSize: 12.5, color: Colors.grey),
+                  style: TextStyle(fontSize: 12.5, color: Brand.inkMuted),
                 ),
                 const SizedBox(height: 8),
                 SizedBox(
@@ -256,7 +257,7 @@ class _SuperAdminReferralCardState extends State<SuperAdminReferralCard> {
             if (_referred.isEmpty)
               Text(
                 _loading ? '...' : 'None yet.',
-                style: const TextStyle(color: Colors.grey),
+                style: const TextStyle(color: Brand.inkMuted),
               )
             else
               for (final friend in _referred)
@@ -274,7 +275,7 @@ class _SuperAdminReferralCardState extends State<SuperAdminReferralCard> {
                         friend.referralRewarded
                             ? _green
                             : friend.referralRejected
-                                ? Colors.red
+                                ? Brand.coralInk
                                 : _orange,
                       ),
                     ],

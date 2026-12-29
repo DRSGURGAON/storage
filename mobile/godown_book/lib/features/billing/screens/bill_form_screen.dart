@@ -19,6 +19,7 @@ import '../../voice_entry/widgets/voice_fill.dart';
 import '../models/bill_model.dart';
 import '../repositories/billing_repository.dart';
 import '../services/storage_charge_calculator.dart';
+import '../../../app/theme/brand.dart';
 
 /// Raise or edit a storage bill. Opened from a storage record it fills
 /// itself in: the period picks up where the last bill stopped and the
@@ -713,7 +714,7 @@ class _BillFormScreenState extends State<BillFormScreen> with VoiceFill {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  border: Border(top: BorderSide(color: Colors.grey.shade300)),
+                  border: Border(top: BorderSide(color: Brand.line)),
                 ),
                 child: Row(
                   children: [
@@ -723,7 +724,7 @@ class _BillFormScreenState extends State<BillFormScreen> with VoiceFill {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           const Text('Bill total',
-                              style: TextStyle(fontSize: 12, color: Colors.grey)),
+                              style: TextStyle(fontSize: 12, color: Brand.inkMuted)),
                           Text(
                             '₹${preview.grandTotal.toStringAsFixed(2)}',
                             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
@@ -838,7 +839,7 @@ class _BillFormScreenState extends State<BillFormScreen> with VoiceFill {
                   child: Text(
                     'Type the amount on each row. Next on the keyboard moves '
                     'to the row below. Tap a name for quantity, rate or details.',
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                    style: TextStyle(fontSize: 12, color: Brand.inkMuted),
                   ),
                 ),
                 for (var i = 0; i < _lines.length; i++)
@@ -917,7 +918,7 @@ class _BillFormScreenState extends State<BillFormScreen> with VoiceFill {
                     child: Text(
                       'No GSTIN on the company profile - GST will not be '
                       'added to this bill.',
-                      style: TextStyle(fontSize: 12, color: Colors.black54),
+                      style: TextStyle(fontSize: 12, color: Brand.inkMuted),
                     ),
                   ),
                 if (_parse(_gstPercent) > 0) ...[

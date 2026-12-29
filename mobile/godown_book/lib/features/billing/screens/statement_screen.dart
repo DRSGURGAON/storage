@@ -15,6 +15,7 @@ import '../../customers/repositories/customer_repository.dart';
 import '../repositories/billing_repository.dart';
 import '../services/statement_pdf_service.dart';
 import '../../../core/utils/number_format.dart';
+import '../../../app/theme/brand.dart';
 
 /// One customer's account: every bill and receipt in date order, with
 /// the balance, and the same thing as a PDF to send them.
@@ -165,8 +166,8 @@ class _StatementScreenState extends State<StatementScreen> {
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                           color: owed && _closing > 0
-                              ? Colors.red.shade700
-                              : Colors.green.shade700,
+                              ? Brand.coralInk
+                              : Brand.mintInk,
                         ),
                       ),
                     ],
@@ -189,7 +190,7 @@ class _StatementScreenState extends State<StatementScreen> {
               padding: EdgeInsets.symmetric(vertical: 32),
               child: Center(
                 child: Text('No bills or payments yet.',
-                    style: TextStyle(color: Colors.grey)),
+                    style: TextStyle(color: Brand.inkMuted)),
               ),
             )
           else
@@ -200,7 +201,7 @@ class _StatementScreenState extends State<StatementScreen> {
                   dense: true,
                   leading: Icon(
                     entry.debit > 0 ? Icons.receipt_long_outlined : Icons.payments_outlined,
-                    color: entry.debit > 0 ? Colors.red.shade700 : Colors.green.shade700,
+                    color: entry.debit > 0 ? Brand.coralInk : Brand.mintInk,
                   ),
                   title: Text(entry.particulars),
                   subtitle: Text(
@@ -216,11 +217,11 @@ class _StatementScreenState extends State<StatementScreen> {
                             : '-${formatRupees(entry.credit)}',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: entry.debit > 0 ? Colors.red.shade700 : Colors.green.shade700,
+                          color: entry.debit > 0 ? Brand.coralInk : Brand.mintInk,
                         ),
                       ),
                       Text('bal ${formatRupees(entry.runningBalance.abs())}',
-                          style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                          style: const TextStyle(fontSize: 11, color: Brand.inkMuted)),
                     ],
                   ),
                 ),

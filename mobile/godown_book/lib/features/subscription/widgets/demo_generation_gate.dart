@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../app/theme/brand.dart';
 
 /// The free-copy confirmation, shared by every document screen so none
 /// of them re-implements it. Shown instead of generating anything until
@@ -40,7 +41,7 @@ class DemoGenerationGate extends StatelessWidget {
               'It will carry a demo mark. Subscribe for clean, unlimited '
               'documents.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey, fontSize: 12),
+              style: TextStyle(color: Brand.inkMuted, fontSize: 12),
             ),
             const SizedBox(height: 24),
             SizedBox(
@@ -122,7 +123,7 @@ class DemoLimitReached extends StatelessWidget {
                 'A sample is made-up data, marked SAMPLE. Your own records '
                 'are never touched.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey, fontSize: 12),
+                style: TextStyle(color: Brand.inkMuted, fontSize: 12),
               ),
             ],
           ],

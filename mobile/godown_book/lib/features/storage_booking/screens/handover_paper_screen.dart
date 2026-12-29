@@ -14,6 +14,7 @@ import '../repositories/storage_booking_repository.dart';
 import '../services/authority_letter_pdf_service.dart';
 import '../../../core/constants/id_proof_types.dart';
 import '../../../shared/widgets/id_proof_field.dart';
+import '../../../app/theme/brand.dart';
 
 /// The authority letter and the indemnity bond - the two papers a
 /// godown needs before handing goods to somebody who is not the
@@ -293,7 +294,7 @@ class _HandoverPaperScreenState extends State<HandoverPaperScreen> {
             'Print it, get the customer to sign it, and keep it with a copy of '
             'the ID proof. Anything left blank prints as a line to fill in by '
             'hand.',
-            style: TextStyle(fontSize: 12, color: Colors.black54),
+            style: TextStyle(fontSize: 12, color: Brand.inkMuted),
           ),
         ),
       ],

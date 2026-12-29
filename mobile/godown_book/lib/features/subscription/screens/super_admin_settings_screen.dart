@@ -13,6 +13,7 @@ import '../../signature/repositories/signature_repository.dart';
 import '../services/platform_settings_service.dart';
 import '../utils/payment_screenshot_picker.dart';
 import '../../../core/utils/number_format.dart';
+import '../../../app/theme/brand.dart';
 
 /// Section 9-10's Super Admin configuration screen - plan pricing, UPI/
 /// QR, demo limits, watermark, and expiry-warning schedule. Every write
@@ -413,7 +414,7 @@ class _SuperAdminSettingsScreenState extends State<SuperAdminSettingsScreen> {
                       style: Theme.of(context)
                           .textTheme
                           .bodySmall
-                          ?.copyWith(color: Colors.grey),
+                          ?.copyWith(color: Brand.inkMuted),
                     ),
                     const SizedBox(height: 8),
                     for (final plan in _plans)
@@ -487,7 +488,7 @@ class _SuperAdminSettingsScreenState extends State<SuperAdminSettingsScreen> {
                       style: Theme.of(context)
                           .textTheme
                           .bodySmall
-                          ?.copyWith(color: Colors.grey),
+                          ?.copyWith(color: Brand.inkMuted),
                     ),
                     const SizedBox(height: 12),
 

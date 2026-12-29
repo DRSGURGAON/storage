@@ -4,6 +4,7 @@ import '../../company/services/app_id_counter_service.dart';
 import '../models/subscription_model.dart';
 import '../models/subscription_plan_model.dart';
 import '../repositories/subscription_repository.dart';
+import '../../../app/theme/brand.dart';
 
 /// Super Admin verifies a referral before any bonus is given: shows the
 /// referred company and the company whose App ID it entered, with names
@@ -167,7 +168,7 @@ class _ReferralReviewDialogState extends State<ReferralReviewDialog> {
                 _notice(
                   'No company is registered with App ID '
                   '${_friend.referredBy}. This referral cannot be approved.',
-                  Colors.red,
+                  Brand.coralInk,
                 )
               else if (_referrer != null)
                 _party(
@@ -184,7 +185,7 @@ class _ReferralReviewDialogState extends State<ReferralReviewDialog> {
                   'The plan activated ($planMonths months) is '
                   'shorter than 1 year. Under the offer, the referral bonus '
                   'applies to plans of 1 year or more.',
-                  Colors.orange.shade800,
+                  Brand.amberInk,
                 ),
               ],
               if (_rejecting) ...[
@@ -202,7 +203,7 @@ class _ReferralReviewDialogState extends State<ReferralReviewDialog> {
               ],
               if (_error != null) ...[
                 const SizedBox(height: 10),
-                Text(_error!, style: const TextStyle(color: Colors.red)),
+                Text(_error!, style: const TextStyle(color: Brand.coralInk)),
               ],
             ],
           ),
@@ -239,8 +240,8 @@ class _ReferralReviewDialogState extends State<ReferralReviewDialog> {
               OutlinedButton.icon(
                 onPressed: _saving || _loading ? null : _reject,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.red,
-                  side: const BorderSide(color: Colors.red),
+                  foregroundColor: Brand.coralInk,
+                  side: const BorderSide(color: Brand.coralInk),
                   minimumSize: const Size.fromHeight(46),
                 ),
                 icon: const Icon(Icons.block, size: 18),

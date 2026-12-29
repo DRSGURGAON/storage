@@ -11,6 +11,7 @@ import '../../core/tenant/tenant_bootstrap.dart';
 import '../subscription/services/app_user_presence_service.dart';
 import 'services/otp_auth_service.dart';
 import '../../core/auth/device_session_service.dart';
+import '../../app/theme/brand.dart';
 
 /// 6-digit OTP entry after the number was given on LoginScreen.
 ///
@@ -393,7 +394,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                           )
                         : Text(
                             'Resend OTP in $_secondsUntilResend s',
-                            style: const TextStyle(color: Colors.grey),
+                            style: const TextStyle(color: Brand.inkMuted),
                           ),
               ),
               const SizedBox(height: 8),
@@ -401,7 +402,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                 'The code usually arrives within a minute. If your phone '
                 'reads the SMS by itself, you will be signed in without typing.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey, fontSize: 12),
+                style: TextStyle(color: Brand.inkMuted, fontSize: 12),
               ),
             ],
           ),

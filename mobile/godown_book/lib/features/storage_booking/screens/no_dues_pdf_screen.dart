@@ -15,6 +15,7 @@ import '../models/storage_booking_model.dart';
 import '../repositories/storage_booking_repository.dart';
 import '../services/no_dues_check.dart';
 import '../services/no_dues_pdf_service.dart';
+import '../../../app/theme/brand.dart';
 
 /// The no-dues certificate for one closed storage record. When the
 /// record is not actually clear, the screen says what is in the way
@@ -146,7 +147,7 @@ class _NoDuesPdfScreenState extends State<NoDuesPdfScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Icon(Icons.lock_clock_outlined, size: 48, color: Colors.grey),
+            const Icon(Icons.lock_clock_outlined, size: 48, color: Brand.inkMuted),
             const SizedBox(height: 12),
             const Text(
               'Not clear yet',
@@ -158,7 +159,7 @@ class _NoDuesPdfScreenState extends State<NoDuesPdfScreen> {
               'A no-dues certificate is issued only when the goods are out '
               'and nothing is owed either way.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.black54),
+              style: TextStyle(color: Brand.inkMuted),
             ),
             const SizedBox(height: 16),
             for (final reason in check.blockers)

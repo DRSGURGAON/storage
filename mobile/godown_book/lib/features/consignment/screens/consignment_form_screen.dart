@@ -8,6 +8,7 @@ import '../../storage_booking/models/storage_booking_model.dart';
 import '../../storage_booking/repositories/storage_booking_repository.dart';
 import '../models/consignment_model.dart';
 import '../repositories/consignment_repository.dart';
+import '../../../app/theme/brand.dart';
 
 /// Making a bilty: who is sending, who is receiving, what is going, in
 /// which truck, and who pays the freight. Long-ish, but every section
@@ -371,7 +372,7 @@ class _ConsignmentFormScreenState extends State<ConsignmentFormScreen> {
       const Text(
         'This declared value is the limit of what can be claimed if the goods '
         'are lost or damaged. Ask the sender for it, and write what they say.',
-        style: TextStyle(fontSize: 12, color: Colors.black54),
+        style: TextStyle(fontSize: 12, color: Brand.inkMuted),
       ),
     ]);
   }
@@ -405,7 +406,7 @@ class _ConsignmentFormScreenState extends State<ConsignmentFormScreen> {
       ),
       const SizedBox(height: 6),
       Text(_freightBasis.hint,
-          style: const TextStyle(fontSize: 12, color: Colors.black54)),
+          style: const TextStyle(fontSize: 12, color: Brand.inkMuted)),
       const SizedBox(height: 14),
       _field(_freight, 'Freight',
           keyboard: const TextInputType.numberWithOptions(decimal: true),

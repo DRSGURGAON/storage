@@ -7,6 +7,7 @@ import '../models/booking_item_model.dart';
 import '../models/storage_photo_model.dart';
 import '../repositories/storage_booking_repository.dart';
 import '../repositories/storage_photo_repository.dart';
+import '../../../app/theme/brand.dart';
 
 /// Photos of one customer's goods - what came in, and what condition it
 /// was in. Nothing here is required; it is evidence when it is needed.
@@ -153,7 +154,7 @@ class _StoragePhotosScreenState extends State<StoragePhotosScreen> {
               onPressed: () => Navigator.pop(dialogContext, false),
               child: const Text('Cancel')),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: Brand.coralInk),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Remove'),
           ),
@@ -263,7 +264,7 @@ class _StoragePhotosScreenState extends State<StoragePhotosScreen> {
                               ),
                               Text(
                                 '${group.photos.length}',
-                                style: const TextStyle(color: Colors.grey),
+                                style: const TextStyle(color: Brand.inkMuted),
                               ),
                             ],
                           ),
@@ -305,7 +306,7 @@ class _StoragePhotosScreenState extends State<StoragePhotosScreen> {
                 errorBuilder: (context, error, stackTrace) => const ColoredBox(
                   color: Color(0xffEEEEEE),
                   child: Center(
-                    child: Icon(Icons.broken_image_outlined, color: Colors.grey),
+                    child: Icon(Icons.broken_image_outlined, color: Brand.inkMuted),
                   ),
                 ),
               ),
@@ -318,7 +319,7 @@ class _StoragePhotosScreenState extends State<StoragePhotosScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12,
-                  color: photo.caption.isEmpty ? Colors.grey : null,
+                  color: photo.caption.isEmpty ? Brand.inkMuted : null,
                 ),
               ),
             ),

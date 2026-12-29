@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../../core/contact/contact_launcher.dart';
 import '../models/signature_request_model.dart';
 import '../repositories/signature_repository.dart';
+import '../../../app/theme/brand.dart';
 
 /// What the customer will be shown before they sign.
 class SignatureRequestArgs {
@@ -193,7 +194,7 @@ class _SignatureRequestScreenState extends State<SignatureRequestScreen> {
             child: const Text('Keep it'),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: Brand.coralInk),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Cancel link'),
           ),
@@ -221,7 +222,7 @@ class _SignatureRequestScreenState extends State<SignatureRequestScreen> {
             child: const Text('Keep it'),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: Brand.coralInk),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: const Text('Remove'),
           ),
@@ -296,7 +297,7 @@ class _SignatureRequestScreenState extends State<SignatureRequestScreen> {
               'Send the customer a link. They open it, read the details and '
               'the terms, and sign with their finger. The signature then '
               'prints on this document.',
-              style: TextStyle(color: Colors.grey),
+              style: TextStyle(color: Brand.inkMuted),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -316,7 +317,7 @@ class _SignatureRequestScreenState extends State<SignatureRequestScreen> {
               Text(
                 'The signing page is not set up yet. A Super Admin adds its '
                 'web address in Super Admin Settings.',
-                style: TextStyle(color: Colors.red.shade700, fontSize: 12),
+                style: TextStyle(color: Brand.coralInk, fontSize: 12),
               ),
             ],
           ],
@@ -349,7 +350,7 @@ class _SignatureRequestScreenState extends State<SignatureRequestScreen> {
             const SizedBox(height: 12),
             SelectableText(
               request.link,
-              style: const TextStyle(fontSize: 12, color: Colors.blue),
+              style: const TextStyle(fontSize: 12, color: Brand.skyInk),
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -398,7 +399,7 @@ class _SignatureRequestScreenState extends State<SignatureRequestScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.verified_outlined, color: Colors.green.shade700),
+                Icon(Icons.verified_outlined, color: Brand.mintInk),
                 const SizedBox(width: 8),
                 const Expanded(
                   child: Text('Signed',
@@ -417,7 +418,7 @@ class _SignatureRequestScreenState extends State<SignatureRequestScreen> {
                 width: double.infinity,
                 height: 120,
                 decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade300),
+                  border: Border.all(color: Brand.line),
                   borderRadius: BorderRadius.circular(8),
                   color: Colors.white,
                 ),
@@ -434,7 +435,7 @@ class _SignatureRequestScreenState extends State<SignatureRequestScreen> {
             const Text(
               'This prints on the document above the customer signature line, '
               'with the date it was signed.',
-              style: TextStyle(color: Colors.grey, fontSize: 12),
+              style: TextStyle(color: Brand.inkMuted, fontSize: 12),
             ),
             const SizedBox(height: 8),
             TextButton.icon(

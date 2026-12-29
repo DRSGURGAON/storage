@@ -12,6 +12,7 @@ import '../../core/constants/app_build.dart';
 import '../../core/constants/platform_defaults.dart';
 import 'phone_number_input.dart';
 import 'services/otp_auth_service.dart';
+import '../../app/theme/brand.dart';
 
 /// Mobile-number entry - the first step of the mobile + OTP sign-in.
 ///
@@ -142,7 +143,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const Center(
                   child: Text(
                     'Enter your mobile number to continue',
-                    style: TextStyle(color: Colors.grey, fontSize: 16),
+                    style: TextStyle(color: Brand.inkMuted, fontSize: 16),
                   ),
                 ),
                 const SizedBox(height: 40),
@@ -177,7 +178,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: 8),
                 const Text(
                   'We will send a one-time code by SMS to this number.',
-                  style: TextStyle(color: Colors.grey, fontSize: 13),
+                  style: TextStyle(color: Brand.inkMuted, fontSize: 13),
                 ),
                 const SizedBox(height: 24),
                 PrimaryButton(
@@ -191,13 +192,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: RichText(
                     textAlign: TextAlign.center,
                     text: TextSpan(
-                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                      style: const TextStyle(fontSize: 12, color: Brand.inkMuted),
                       children: [
                         const TextSpan(text: 'By continuing, you agree to our '),
                         TextSpan(
                           text: 'Privacy Policy',
                           style: const TextStyle(
-                            color: Colors.blue,
+                            color: Brand.skyInk,
                             decoration: TextDecoration.underline,
                           ),
                           recognizer: TapGestureRecognizer()
@@ -212,7 +213,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 Center(
                   child: Text(
                     AppBuild.label,
-                    style: const TextStyle(color: Colors.grey),
+                    style: const TextStyle(color: Brand.inkMuted),
                   ),
                 ),
               ],

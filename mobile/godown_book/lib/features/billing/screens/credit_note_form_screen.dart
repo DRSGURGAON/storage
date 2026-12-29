@@ -7,6 +7,7 @@ import '../../../shared/widgets/save_problem.dart';
 import '../models/bill_model.dart';
 import '../models/payment_model.dart';
 import '../repositories/billing_repository.dart';
+import '../../../app/theme/brand.dart';
 
 /// Issue a credit note against a bill - a waiver, a goodwill discount,
 /// or a correction. No money moves; the bill simply comes down by the
@@ -227,7 +228,7 @@ class _CreditNoteFormScreenState extends State<CreditNoteFormScreen> {
                       'The bill comes down by this amount and the credit note '
                       'prints with its own number. Nothing is recorded as '
                       'money received.',
-                      style: TextStyle(fontSize: 12, color: Colors.black54),
+                      style: TextStyle(fontSize: 12, color: Brand.inkMuted),
                     ),
                     const SizedBox(height: 24),
                     FilledButton.icon(

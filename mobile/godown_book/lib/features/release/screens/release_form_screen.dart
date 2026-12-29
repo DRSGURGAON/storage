@@ -12,6 +12,7 @@ import '../../storage_booking/repositories/storage_booking_repository.dart';
 import '../models/goods_release_model.dart';
 import '../repositories/goods_release_repository.dart';
 import '../../../core/utils/number_format.dart';
+import '../../../app/theme/brand.dart';
 
 /// Release goods back to the customer. Opened from a storage record it
 /// lists everything still with us, with quantities filled in.
@@ -359,13 +360,13 @@ class _ReleaseFormScreenState extends State<ReleaseFormScreen> {
                 if (_outstanding > 0) ...[
                   const SizedBox(height: 12),
                   Card(
-                    color: Colors.red.shade50,
+                    color: Brand.coralInk,
                     child: ListTile(
-                      leading: Icon(Icons.warning_amber_rounded, color: Colors.red.shade700),
+                      leading: Icon(Icons.warning_amber_rounded, color: Brand.coralInk),
                       title: Text(
                         '${formatRupees(_outstanding)} still unpaid',
                         style: TextStyle(
-                            color: Colors.red.shade900, fontWeight: FontWeight.bold),
+                            color: Brand.coralInk, fontWeight: FontWeight.bold),
                       ),
                       subtitle: const Text('Collect the dues before the goods leave.'),
                       trailing: TextButton(
@@ -396,7 +397,7 @@ class _ReleaseFormScreenState extends State<ReleaseFormScreen> {
                                   Text(item.itemName,
                                       style: const TextStyle(fontWeight: FontWeight.w500)),
                                   Text('${_num(item.quantity)} ${item.unit} in storage',
-                                      style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                                      style: const TextStyle(fontSize: 12, color: Brand.inkMuted)),
                                 ],
                               ),
                             ),

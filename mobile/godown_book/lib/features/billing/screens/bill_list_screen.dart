@@ -251,7 +251,7 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
 }
 
 Color billStatusColor(BillStatus status) => switch (status) {
-      BillStatus.draft => Colors.grey,
+      BillStatus.draft => Brand.inkMuted,
       BillStatus.sent => const Color(0xff0D47A1),
       BillStatus.partlyPaid => const Color(0xffB35C00),
       BillStatus.paid => const Color(0xff2E7D32),

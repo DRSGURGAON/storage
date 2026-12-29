@@ -19,6 +19,7 @@ import '../../storage_booking/repositories/storage_booking_repository.dart';
 import '../models/goods_release_model.dart';
 import '../repositories/goods_release_repository.dart';
 import '../services/release_pdf_service.dart';
+import '../../../app/theme/brand.dart';
 
 class ReleasePdfScreen extends StatefulWidget {
   final String releaseId;
@@ -206,7 +207,7 @@ class _ReleasePdfScreenState extends State<ReleasePdfScreen> {
         child: Row(
           children: [
             Icon(signed ? Icons.verified_outlined : Icons.draw_outlined,
-                size: 20, color: signed ? Colors.green.shade700 : null),
+                size: 20, color: signed ? Brand.mintInk : null),
             const SizedBox(width: 10),
             Expanded(
               child: Text(

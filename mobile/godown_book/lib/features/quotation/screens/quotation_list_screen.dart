@@ -191,7 +191,7 @@ class _QuotationListScreenState extends ConsumerState<QuotationListScreen> {
 }
 
 Color quotationStatusColor(QuotationStatus status) => switch (status) {
-      QuotationStatus.draft => Colors.grey,
+      QuotationStatus.draft => Brand.inkMuted,
       QuotationStatus.sent => const Color(0xff0D47A1),
       QuotationStatus.accepted => const Color(0xff2E7D32),
       QuotationStatus.declined => const Color(0xffC62828),

@@ -21,6 +21,7 @@ import '../repositories/storage_photo_repository.dart';
 import 'storage_booking_list_screen.dart';
 import 'storage_booking_pdf_screen.dart';
 import '../../../core/utils/number_format.dart';
+import '../../../app/theme/brand.dart';
 
 /// One storage record at a glance: customer, goods still with us,
 /// charges, and the papers that hang off it.
@@ -188,7 +189,7 @@ class _StorageBookingDetailScreenState extends State<StorageBookingDetailScreen>
             ),
             if (b.customerPhone.isNotEmpty) Text(b.customerPhone),
             if (b.customerFullAddress.isNotEmpty)
-              Text(b.customerFullAddress, style: const TextStyle(color: Colors.grey)),
+              Text(b.customerFullAddress, style: const TextStyle(color: Brand.inkMuted)),
             const Divider(height: 20),
             _row('Entry date', _date(b.bookingDate)),
             _row('Storage from', _date(b.storageStartDate)),
@@ -289,7 +290,7 @@ class _StorageBookingDetailScreenState extends State<StorageBookingDetailScreen>
           ListTile(
             leading: Icon(
               _signatureSigned ? Icons.verified_outlined : Icons.draw_outlined,
-              color: _signatureSigned ? Colors.green.shade700 : null,
+              color: _signatureSigned ? Brand.mintInk : null,
             ),
             title: const Text('Customer Signature'),
             subtitle: Text(_signatureSubtitle),
@@ -536,7 +537,7 @@ class _StorageBookingDetailScreenState extends State<StorageBookingDetailScreen>
             ),
             if (b.goodsDescription.isNotEmpty) ...[
               const SizedBox(height: 6),
-              Text(b.goodsDescription, style: const TextStyle(color: Colors.grey)),
+              Text(b.goodsDescription, style: const TextStyle(color: Brand.inkMuted)),
             ],
             if (b.items.isNotEmpty) const Divider(height: 20),
             for (final item in b.items)
@@ -550,7 +551,7 @@ class _StorageBookingDetailScreenState extends State<StorageBookingDetailScreen>
                         children: [
                           Text(item.itemName, style: const TextStyle(fontWeight: FontWeight.w500)),
                           if (item.description.isNotEmpty)
-                            Text(item.description, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                            Text(item.description, style: const TextStyle(fontSize: 12, color: Brand.inkMuted)),
                         ],
                       ),
                     ),
@@ -558,7 +559,7 @@ class _StorageBookingDetailScreenState extends State<StorageBookingDetailScreen>
                       '${_qty(item.remainingQty)} / ${_qty(item.quantity)} ${item.unit}',
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
-                        color: item.isFullyReleased ? Colors.grey : null,
+                        color: item.isFullyReleased ? Brand.inkMuted : null,
                         decoration: item.isFullyReleased ? TextDecoration.lineThrough : null,
                       ),
                     ),
@@ -604,7 +605,7 @@ class _StorageBookingDetailScreenState extends State<StorageBookingDetailScreen>
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          SizedBox(width: 130, child: Text(label, style: const TextStyle(color: Colors.grey))),
+          SizedBox(width: 130, child: Text(label, style: const TextStyle(color: Brand.inkMuted))),
           Expanded(child: Text(value, style: const TextStyle(fontWeight: FontWeight.w500))),
         ],
       ),

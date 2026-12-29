@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/subscription/super_admin_scope.dart';
+import '../../../app/theme/brand.dart';
 
 /// Where a signed-in user lands when they look for Super Admin access.
 /// Reachable only by explicitly navigating to /super-admin-setup.
@@ -59,7 +60,7 @@ class _SuperAdminEntryScreenState extends State<SuperAdminEntryScreen> {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.verified_user, size: 56, color: Colors.green),
+          const Icon(Icons.verified_user, size: 56, color: Brand.mintInk),
           const SizedBox(height: 16),
           Text(
             'You have Super Admin access.',

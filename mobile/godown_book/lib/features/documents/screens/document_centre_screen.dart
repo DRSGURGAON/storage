@@ -10,6 +10,7 @@ import '../../notices/repositories/notice_repository.dart';
 import '../../release/repositories/goods_release_repository.dart';
 import '../../storage_booking/repositories/storage_booking_repository.dart';
 import '../../../core/utils/number_format.dart';
+import '../../../app/theme/brand.dart';
 
 /// What kind of paper a row is.
 enum DocumentKind {
@@ -448,7 +449,7 @@ class _DocumentCentreScreenState extends State<DocumentCentreScreen> {
                         style: const TextStyle(fontWeight: FontWeight.w700)),
                     Text(
                       '${counts[kind] ?? 0}',
-                      style: const TextStyle(fontSize: 12, color: Colors.black54),
+                      style: const TextStyle(fontSize: 12, color: Brand.inkMuted),
                     ),
                   ],
                 ),

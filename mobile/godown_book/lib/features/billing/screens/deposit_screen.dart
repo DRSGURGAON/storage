@@ -8,6 +8,7 @@ import '../../storage_booking/repositories/storage_booking_repository.dart';
 import '../models/payment_model.dart';
 import '../repositories/billing_repository.dart';
 import '../../../core/utils/number_format.dart';
+import '../../../app/theme/brand.dart';
 
 /// The security deposit on one storage record, in plain language: what
 /// was agreed, what came in, what went back, and what the godown is
@@ -103,7 +104,7 @@ class _DepositScreenState extends State<DepositScreen> {
                         'A deposit is the customer\'s money kept with you. It is '
                         'not counted as rent received, so it never makes a '
                         'customer look paid up.',
-                        style: TextStyle(fontSize: 12, color: Colors.black54),
+                        style: TextStyle(fontSize: 12, color: Brand.inkMuted),
                       ),
                     ),
                   ],
@@ -121,12 +122,12 @@ class _DepositScreenState extends State<DepositScreen> {
             Text(booking.customerName,
                 style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             Text('Storage ${booking.bookingNo}',
-                style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                style: const TextStyle(fontSize: 12, color: Brand.inkMuted)),
             const SizedBox(height: 14),
             Text(_money(_deposit.held),
                 style: const TextStyle(fontSize: 34, fontWeight: FontWeight.bold)),
             const Text('with you right now',
-                style: TextStyle(fontSize: 13, color: Colors.black54)),
+                style: TextStyle(fontSize: 13, color: Brand.inkMuted)),
             const SizedBox(height: 14),
             _row('Agreed on the storage record', _money(_deposit.agreed)),
             _row('Deposit received', _money(_deposit.received)),
@@ -168,7 +169,7 @@ class _DepositScreenState extends State<DepositScreen> {
       child: Column(
         children: [
           ListTile(
-            leading: const Icon(Icons.savings_outlined, color: Colors.teal),
+            leading: const Icon(Icons.savings_outlined, color: Brand.mintInk),
             title: const Text('Deposit received'),
             subtitle: const Text('Take the deposit and print a receipt'),
             trailing: const Icon(Icons.chevron_right),
@@ -248,7 +249,7 @@ class _DepositScreenState extends State<DepositScreen> {
                     ? Icons.arrow_downward
                     : Icons.arrow_upward,
                 color: _entries[i].paymentType.isDepositIn
-                    ? Colors.teal
+                    ? Brand.mintInk
                     : Colors.indigo,
               ),
               title: Text(

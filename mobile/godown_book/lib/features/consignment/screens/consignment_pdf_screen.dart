@@ -13,6 +13,7 @@ import '../../company/models/company_model.dart';
 import '../models/consignment_model.dart';
 import '../repositories/consignment_repository.dart';
 import '../services/consignment_pdf_service.dart';
+import '../../../app/theme/brand.dart';
 
 /// One screen for the whole bilty pack: the Lorry Receipt with its
 /// copies, the Goods Forwarding Note the sender signs, and the Delivery
@@ -240,7 +241,7 @@ class _ConsignmentPdfScreenState extends State<ConsignmentPdfScreen> {
                   ? Icons.check_circle_outline
                   : Icons.local_shipping_outlined,
               size: 20,
-              color: consignment.isDelivered ? Colors.green.shade700 : null,
+              color: consignment.isDelivered ? Brand.mintInk : null,
             ),
             const SizedBox(width: 10),
             Expanded(

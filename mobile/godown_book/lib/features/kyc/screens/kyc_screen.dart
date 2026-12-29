@@ -7,6 +7,7 @@ import '../../company/controllers/company_controller.dart';
 import '../models/kyc_submission_model.dart';
 import '../repositories/kyc_repository.dart';
 import '../utils/kyc_document_picker.dart';
+import '../../../app/theme/brand.dart';
 
 /// The subscriber's KYC screen (Settings -> KYC Documents): upload
 /// exactly two identity documents - PAN card (mandatory) plus one more
@@ -176,13 +177,13 @@ class _KycScreenState extends State<KycScreen> {
   }
 
   (Color, IconData, String) _statusVisual(String status) => switch (status) {
-        KycStatus.approved => (Colors.green, Icons.verified_outlined,
+        KycStatus.approved => (Brand.mintInk, Icons.verified_outlined,
             'KYC Approved'),
-        KycStatus.pending => (Colors.orange, Icons.hourglass_top_outlined,
+        KycStatus.pending => (Brand.amberInk, Icons.hourglass_top_outlined,
             'KYC Pending Approval'),
-        KycStatus.rejected => (Colors.red, Icons.cancel_outlined,
+        KycStatus.rejected => (Brand.coralInk, Icons.cancel_outlined,
             'KYC Rejected - please re-submit'),
-        _ => (Colors.grey, Icons.badge_outlined, 'KYC Not Submitted'),
+        _ => (Brand.inkMuted, Icons.badge_outlined, 'KYC Not Submitted'),
       };
 
   Widget _documentBox({

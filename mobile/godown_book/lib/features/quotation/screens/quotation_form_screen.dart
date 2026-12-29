@@ -18,6 +18,7 @@ import '../../voice_entry/widgets/voice_entry_sheet.dart';
 import '../../voice_entry/widgets/voice_fill.dart';
 import '../models/quotation_model.dart';
 import '../repositories/quotation_repository.dart';
+import '../../../app/theme/brand.dart';
 
 /// Price a job for a customer. Starts from the company's own service
 /// list so the operator only fills in amounts.
@@ -559,7 +560,7 @@ class _QuotationFormScreenState extends State<QuotationFormScreen>
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 decoration: BoxDecoration(
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  border: Border(top: BorderSide(color: Colors.grey.shade300)),
+                  border: Border(top: BorderSide(color: Brand.line)),
                 ),
                 child: Row(
                   children: [
@@ -568,7 +569,7 @@ class _QuotationFormScreenState extends State<QuotationFormScreen>
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Text('Total', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                          const Text('Total', style: TextStyle(fontSize: 12, color: Brand.inkMuted)),
                           Text(
                             '₹${preview.grandTotal.toStringAsFixed(2)}',
                             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
@@ -757,7 +758,7 @@ class _QuotationFormScreenState extends State<QuotationFormScreen>
                   child: Text(
                     'Type the amount on each row. Next on the keyboard moves '
                     'to the row below. Tap a name for quantity, rate or details.',
-                    style: TextStyle(fontSize: 12, color: Colors.black54),
+                    style: TextStyle(fontSize: 12, color: Brand.inkMuted),
                   ),
                 ),
                 for (var i = 0; i < _lines.length; i++)

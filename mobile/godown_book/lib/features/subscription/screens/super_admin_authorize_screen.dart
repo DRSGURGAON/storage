@@ -12,6 +12,7 @@ import '../repositories/subscription_plan_repository.dart';
 import '../repositories/subscription_repository.dart';
 import '../widgets/referral_review_dialog.dart';
 import '../../../core/utils/number_format.dart';
+import '../../../app/theme/brand.dart';
 
 /// V1's corrected Super Admin flow (payment is fully off-app): Super
 /// Admin searches the customer's registered mobile number (the
@@ -150,7 +151,7 @@ class _SuperAdminAuthorizeScreenState
     return showDialog<SubscriptionModel>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        icon: const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+        icon: const Icon(Icons.warning_amber_rounded, color: Brand.amberInk),
         title: Text('${matches.length} companies found'),
         content: SizedBox(
           width: double.maxFinite,
@@ -160,7 +161,7 @@ class _SuperAdminAuthorizeScreenState
               const Text(
                 'This number or App ID is on more than one company. '
                 'Compare them and pick the right one.',
-                style: TextStyle(fontSize: 12.5, color: Colors.grey),
+                style: TextStyle(fontSize: 12.5, color: Brand.inkMuted),
               ),
               const SizedBox(height: 8),
               for (final match in matches)
@@ -367,13 +368,13 @@ class _SuperAdminAuthorizeScreenState
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.orange.withValues(alpha: 0.12),
+              color: Brand.amberInk.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               'Warning: this search matched $_matchCount companies. Make '
               'sure this is the one that paid before you authorize.',
-              style: TextStyle(fontSize: 12.5, color: Colors.orange.shade900),
+              style: TextStyle(fontSize: 12.5, color: Brand.amberInk),
             ),
           ),
         if (_subscription != null) _buildResult(context),
@@ -450,7 +451,7 @@ class _SuperAdminAuthorizeScreenState
             ),
             OutlinedButton.icon(
               onPressed: () => _suspendOrCancel(cancel: true),
-              style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+              style: OutlinedButton.styleFrom(foregroundColor: Brand.coralInk),
               icon: const Icon(Icons.cancel_outlined),
               label: const Text('CANCEL'),
             ),
@@ -484,7 +485,7 @@ class _SuperAdminAuthorizeScreenState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Colors.grey)),
+          Text(label, style: const TextStyle(color: Brand.inkMuted)),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],
       ),

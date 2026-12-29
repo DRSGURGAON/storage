@@ -12,6 +12,7 @@ import '../models/subscription_model.dart';
 import '../repositories/subscription_repository.dart';
 import '../services/company_record_count_service.dart';
 import '../widgets/super_admin_referral_card.dart';
+import '../../../app/theme/brand.dart';
 
 /// Section 19's suspend/cancel actions, reached from
 /// SuperAdminDashboardScreen's company list. suspend()/cancel() both
@@ -220,8 +221,8 @@ class _SuperAdminCompanyDetailScreenState
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: version.isEmpty
-                ? Colors.orange.shade800
-                : Colors.green.shade800,
+                ? Brand.amberInk
+                : Brand.mintInk,
           ),
         ),
         const SizedBox(height: 8),
@@ -233,10 +234,10 @@ class _SuperAdminCompanyDetailScreenState
               children: [
                 if (!_liveKnown)
                   const Text('- (could not be read; check the internet)',
-                      style: TextStyle(color: Colors.grey))
+                      style: TextStyle(color: Brand.inkMuted))
                 else if (types.isEmpty)
                   const Text('No PDFs yet.',
-                      style: TextStyle(color: Colors.grey)),
+                      style: TextStyle(color: Brand.inkMuted)),
                 for (final type in types)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 2),
@@ -371,14 +372,14 @@ class _SuperAdminCompanyDetailScreenState
             if (_recordCountError != null)
               Text(
                 'Could not read the counts: $_recordCountError',
-                style: const TextStyle(color: Colors.grey),
+                style: const TextStyle(color: Brand.inkMuted),
               )
             else if (counts == null)
-              const Text('Counting...', style: TextStyle(color: Colors.grey))
+              const Text('Counting...', style: TextStyle(color: Brand.inkMuted))
             else if (counts.isEmpty)
               const Text(
                 'Nothing backed up yet from this company.',
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(color: Brand.inkMuted),
               )
             else ...[
               Row(
@@ -401,7 +402,7 @@ class _SuperAdminCompanyDetailScreenState
                 'Counted from this company\'s cloud backup, which runs '
                 'every few minutes while their app is open. Anything made '
                 'since their last backup is not counted yet.',
-                style: TextStyle(color: Colors.grey, fontSize: 12),
+                style: TextStyle(color: Brand.inkMuted, fontSize: 12),
               ),
             ],
           ],
@@ -491,7 +492,7 @@ class _SuperAdminCompanyDetailScreenState
                               'Profile details will appear once this '
                               'company opens the app online.',
                               style: TextStyle(
-                                color: Colors.grey,
+                                color: Brand.inkMuted,
                                 fontStyle: FontStyle.italic,
                               ),
                             ),
@@ -541,7 +542,7 @@ class _SuperAdminCompanyDetailScreenState
                     'User lists are still device-local and not yet synced '
                     'across companies - this company\'s Users & Roles are '
                     'only visible from that company\'s own device.',
-                    style: TextStyle(color: Colors.grey),
+                    style: TextStyle(color: Brand.inkMuted),
                   ),
                 ),
 
@@ -568,16 +569,16 @@ class _SuperAdminCompanyDetailScreenState
                             'Free copies this company used before '
                             'subscribing. It stops counting once a '
                             'subscription is active.',
-                            style: TextStyle(color: Colors.grey, fontSize: 12),
+                            style: TextStyle(color: Brand.inkMuted, fontSize: 12),
                           ),
                         ),
                         if (_documentUsage == null)
                           const Text(
                               '- (could not be read; check the internet)',
-                              style: TextStyle(color: Colors.grey))
+                              style: TextStyle(color: Brand.inkMuted))
                         else if (_documentUsage!.isEmpty)
                           const Text('No free copies used.',
-                              style: TextStyle(color: Colors.grey)),
+                              style: TextStyle(color: Brand.inkMuted)),
                         for (final type in _trackedDocumentTypes)
                           if ((_documentUsage?[type] ?? 0) > 0)
                             Padding(
@@ -613,7 +614,7 @@ class _SuperAdminCompanyDetailScreenState
                     child: OutlinedButton(
                       onPressed: _acting ? null : _cancel,
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.red,
+                        foregroundColor: Brand.coralInk,
                       ),
                       child: const Text('Deactivate Company'),
                     ),

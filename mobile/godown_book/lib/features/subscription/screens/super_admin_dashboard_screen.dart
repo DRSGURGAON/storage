@@ -201,7 +201,7 @@ class _SuperAdminDashboardScreenState
               'Every referral is verified before a bonus is given. Open a '
               'pending referral, confirm it with the referring company, '
               'then approve or reject it.',
-              style: TextStyle(fontSize: 12.5, color: Colors.grey),
+              style: TextStyle(fontSize: 12.5, color: Brand.inkMuted),
             ),
             const SizedBox(height: 12),
             if (rows.isEmpty)
@@ -238,10 +238,10 @@ class _SuperAdminDashboardScreenState
 
   Widget _referralChip(SubscriptionModel friend) {
     final (text, color) = friend.referralRewarded
-        ? ('Given', Colors.green.shade700)
+        ? ('Given', Brand.mintInk)
         : friend.referralRejected
-            ? ('Rejected', Colors.red.shade700)
-            : ('Pending', Colors.orange.shade800);
+            ? ('Rejected', Brand.coralInk)
+            : ('Pending', Brand.amberInk);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(

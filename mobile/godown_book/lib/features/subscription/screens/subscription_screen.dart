@@ -378,16 +378,16 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Card(
-        color: Colors.orange.shade50,
+        color: Brand.amberInk,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: Colors.orange.shade200),
+          side: BorderSide(color: Brand.amberInk),
         ),
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              const Icon(Icons.warning_amber_rounded, color: Colors.orange),
+              const Icon(Icons.warning_amber_rounded, color: Brand.amberInk),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -472,7 +472,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   Text(
                     '${plan.durationMonths} month'
                     '${plan.durationMonths == 1 ? '' : 's'}',
-                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    style: const TextStyle(fontSize: 12, color: Brand.inkMuted),
                   ),
                 ],
               ),
@@ -485,7 +485,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     formatRupees(plan.price),
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Colors.grey,
+                      color: Brand.inkMuted,
                       decoration: TextDecoration.lineThrough,
                     ),
                   ),
@@ -763,7 +763,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         padding: const EdgeInsets.all(24),
         child: Text(
           _qrError!,
-          style: const TextStyle(color: Colors.grey),
+          style: const TextStyle(color: Brand.inkMuted),
           textAlign: TextAlign.center,
         ),
       );

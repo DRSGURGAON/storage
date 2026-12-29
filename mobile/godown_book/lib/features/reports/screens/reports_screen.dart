@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/theme/brand.dart';
+
 class _Report {
   final String title;
   final String subtitle;
@@ -105,7 +107,7 @@ class ReportsScreen extends StatelessWidget {
               'Built from the records already in the app. Money reports '
               'export to Excel (Save, WhatsApp or Email) for your CA; the '
               'godown reports print or share as PDFs.',
-              style: TextStyle(fontSize: 12, color: Colors.black54),
+              style: TextStyle(fontSize: 12, color: Brand.inkMuted),
             ),
           ),
         ],
