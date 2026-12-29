@@ -117,37 +117,137 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     context.go('/dashboard');
   }
 
+  // Soft, blurred colour washes behind the logo - the brand's own
+  // palette, not a stock illustration, so it reads as "this app's
+  // welcome screen" rather than a generic template.
+  Widget _blob(double size, Color color, {double opacity = 1}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withValues(alpha: opacity),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Brand.paper,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: 40),
-                Center(
-                  child: Image.asset('assets/images/app_logo.png', width: 220),
+        child: Stack(
+          children: [
+            Positioned(
+              top: -90,
+              right: -70,
+              child: _blob(220, Brand.mintSoft, opacity: 0.9),
+            ),
+            Positioned(
+              top: 40,
+              left: -80,
+              child: _blob(160, Brand.skySoft, opacity: 0.9),
+            ),
+            Positioned(
+              top: 160,
+              right: 20,
+              child: _blob(26, Brand.amberSoft),
+            ),
+            SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 28),
+                    Center(
+                      child: Image.asset('assets/images/app_logo.png', width: 210),
+                    ),
+                    const SizedBox(height: 18),
+                    const Center(
+                      child: Text(
+                        'Welcome',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w800,
+                          color: Brand.ink,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Center(
+                      child: Text(
+                        'Enter your mobile number to continue',
+                        style: TextStyle(color: Brand.inkMuted, fontSize: 16),
+                      ),
+                    ),
+                    const SizedBox(height: 28),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                      decoration: BoxDecoration(
+                        color: Brand.card,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Brand.line),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Brand.navy.withValues(alpha: 0.06),
+                            blurRadius: 24,
+                            offset: const Offset(0, 10),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _loginFormFields(),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Center(
+                      child: RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          style: const TextStyle(fontSize: 12, color: Brand.inkMuted),
+                          children: [
+                            const TextSpan(text: 'By continuing, you agree to our '),
+                            TextSpan(
+                              text: 'Privacy Policy',
+                              style: const TextStyle(
+                                color: Brand.skyInk,
+                                decoration: TextDecoration.underline,
+                              ),
+                              recognizer: TapGestureRecognizer()
+                                ..onTap = () => _openPrivacyPolicy(context),
+                            ),
+                            const TextSpan(text: '.'),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Center(
+                      child: Text(
+                        AppBuild.label,
+                        style: const TextStyle(color: Brand.inkMuted),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 30),
-                const Center(
-                  child: Text(
-                    'Welcome',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Center(
-                  child: Text(
-                    'Enter your mobile number to continue',
-                    style: TextStyle(color: Brand.inkMuted, fontSize: 16),
-                  ),
-                ),
-                const SizedBox(height: 40),
-                TextFormField(
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _loginFormFields() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextFormField(
                   controller: _mobileController,
                   keyboardType: TextInputType.phone,
                   textInputAction: TextInputAction.done,
@@ -175,52 +275,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'We will send a one-time code by SMS to this number.',
-                  style: TextStyle(color: Brand.inkMuted, fontSize: 13),
-                ),
-                const SizedBox(height: 24),
-                PrimaryButton(
-                  text: 'Send OTP',
-                  icon: Icons.sms_outlined,
-                  isLoading: _sending,
-                  onPressed: _sendOtp,
-                ),
-                const SizedBox(height: 20),
-                Center(
-                  child: RichText(
-                    textAlign: TextAlign.center,
-                    text: TextSpan(
-                      style: const TextStyle(fontSize: 12, color: Brand.inkMuted),
-                      children: [
-                        const TextSpan(text: 'By continuing, you agree to our '),
-                        TextSpan(
-                          text: 'Privacy Policy',
-                          style: const TextStyle(
-                            color: Brand.skyInk,
-                            decoration: TextDecoration.underline,
-                          ),
-                          recognizer: TapGestureRecognizer()
-                            ..onTap = () => _openPrivacyPolicy(context),
-                        ),
-                        const TextSpan(text: '.'),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Center(
-                  child: Text(
-                    AppBuild.label,
-                    style: const TextStyle(color: Brand.inkMuted),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        const SizedBox(height: 8),
+        const Text(
+          'We will send a one-time code by SMS to this number.',
+          style: TextStyle(color: Brand.inkMuted, fontSize: 13),
         ),
-      ),
+        const SizedBox(height: 24),
+        PrimaryButton(
+          text: 'Send OTP',
+          icon: Icons.sms_outlined,
+          isLoading: _sending,
+          onPressed: _sendOtp,
+        ),
+      ],
     );
   }
 }
