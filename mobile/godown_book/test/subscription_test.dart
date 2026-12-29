@@ -83,6 +83,16 @@ void main() {
     expect(await access.getRemainingDemoGenerations(DocumentType.quotation), 4);
   });
 
+  // Relative to "today" rather than a fixed calendar date, so this
+  // suite keeps passing as real time passes - a subscription that
+  // started 10 days ago and runs a 3-month term is always still
+  // active "today", whenever "today" actually is.
+  final start = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day)
+      .subtract(const Duration(days: 10));
+  DateTime expiryAfter(DateTime from, int months) =>
+      DateTime(from.year, from.month + months, from.day)
+          .subtract(const Duration(days: 1));
+
   test('activating a subscription unlocks unlimited documents', () async {
     await repo.getOrCreateForCompany(TenantScope.companyId);
     await access.recordDemoGeneration(DocumentType.bill);
@@ -95,13 +105,14 @@ void main() {
       paymentReference: 'UTR123456',
       paymentMethod: 'MANUAL_UPI',
       authorizedByMobileNumber: '9999999999',
-      explicitStartDate: DateTime(2026, 9, 1),
+      explicitStartDate: start,
     );
 
     expect(activated.status, SubscriptionStatus.active);
-    expect(DateTime.parse(activated.startDate!), DateTime(2026, 9, 1));
-    // Three months from 1 September runs to the last day of November.
-    expect(DateTime.parse(activated.expiryDate!), DateTime(2026, 11, 30));
+    expect(DateTime.parse(activated.startDate!), start);
+    // Three months from the start date runs to the day before that
+    // date next falls, one quarter on.
+    expect(DateTime.parse(activated.expiryDate!), expiryAfter(start, 3));
     expect(await access.isSubscriptionActive(), isTrue);
     expect(await access.canGenerateDocument(DocumentType.bill), isTrue);
   });
@@ -114,7 +125,7 @@ void main() {
       paymentReference: 'UTR1',
       paymentMethod: 'MANUAL_UPI',
       authorizedByMobileNumber: '9999999999',
-      explicitStartDate: DateTime(2026, 9, 1),
+      explicitStartDate: start,
     );
 
     final renewed = await repo.activate(
@@ -127,8 +138,12 @@ void main() {
 
     // The first period is kept; only the expiry moves out by a term,
     // starting the day after the old expiry.
-    expect(DateTime.parse(renewed.startDate!), DateTime(2026, 9, 1));
-    expect(DateTime.parse(renewed.expiryDate!), DateTime(2027, 2, 28));
+    final firstExpiry = expiryAfter(start, 3);
+    expect(DateTime.parse(renewed.startDate!), start);
+    expect(
+      DateTime.parse(renewed.expiryDate!),
+      expiryAfter(firstExpiry.add(const Duration(days: 1)), 3),
+    );
 
     final history = await repo.getHistory(TenantScope.companyId);
     expect(history.length, 2);
