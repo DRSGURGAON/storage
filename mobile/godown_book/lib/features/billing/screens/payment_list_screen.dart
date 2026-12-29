@@ -10,6 +10,7 @@ import '../repositories/billing_repository.dart';
 import '../../../core/utils/number_format.dart';
 import '../../../core/contact/whatsapp_templates.dart';
 import '../../../shared/widgets/load_error_view.dart';
+import '../../../app/theme/brand.dart';
 
 class PaymentListScreen extends ConsumerStatefulWidget {
   const PaymentListScreen({super.key});
@@ -92,13 +93,26 @@ class _PaymentListScreenState extends ConsumerState<PaymentListScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.payments_outlined, size: 48),
-                          const SizedBox(height: 12),
+                          Container(
+                            width: 72,
+                            height: 72,
+                            decoration: const BoxDecoration(
+                              color: Brand.chip,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.payments_outlined,
+                              size: 32,
+                              color: Brand.inkMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
                           Text(
                             all.isEmpty
                                 ? 'No payments yet.\nTap Receive Payment when money comes in.'
                                 : 'Nothing matches.',
                             textAlign: TextAlign.center,
+                            style: const TextStyle(color: Brand.inkMuted),
                           ),
                         ],
                       ),
@@ -113,23 +127,33 @@ class _PaymentListScreenState extends ConsumerState<PaymentListScreen> {
                     itemCount: list.length,
                     itemBuilder: (context, index) {
                       final payment = list[index];
+                      final tint = payment.isCreditNote
+                          ? const Color(0xffB35C00)
+                          : Brand.mintInk;
                       return Card(
                         margin: const EdgeInsets.symmetric(vertical: 6),
                         child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: payment.isCreditNote
-                                ? const Color(0xffFFF3E0)
-                                : null,
+                          leading: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: tint.withValues(alpha: 0.13),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                             child: Icon(
                               payment.isCreditNote
                                   ? Icons.remove_circle_outline
                                   : Icons.payments_outlined,
-                              size: 18,
+                              size: 20,
+                              color: tint,
                             ),
                           ),
                           title: Text(
                             payment.receiptNo.isEmpty ? 'Receipt' : payment.receiptNo,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: Brand.ink,
+                            ),
                           ),
                           subtitle: Text(
                             '${payment.payerName}  •  '
@@ -137,15 +161,14 @@ class _PaymentListScreenState extends ConsumerState<PaymentListScreen> {
                             '${payment.against.isEmpty ? '' : '  •  ${payment.against}'}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Brand.inkMuted),
                           ),
                           trailing: Text(
                             '${payment.isCreditNote ? '- ' : ''}'
                             '${formatRupees(payment.amount)}',
                             style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: payment.isCreditNote
-                                  ? const Color(0xffB35C00)
-                                  : const Color(0xff2E7D32),
+                              fontWeight: FontWeight.w800,
+                              color: tint,
                             ),
                           ),
                           onTap: () => _showActions(payment),

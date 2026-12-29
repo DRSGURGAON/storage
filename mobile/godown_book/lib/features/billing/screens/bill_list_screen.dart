@@ -10,6 +10,7 @@ import '../repositories/billing_repository.dart';
 import '../../../core/utils/number_format.dart';
 import '../../../core/contact/whatsapp_templates.dart';
 import '../../../shared/widgets/load_error_view.dart';
+import '../../../app/theme/brand.dart';
 
 class BillListScreen extends ConsumerStatefulWidget {
   const BillListScreen({super.key});
@@ -96,13 +97,26 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.receipt_long_outlined, size: 48),
-                          const SizedBox(height: 12),
+                          Container(
+                            width: 72,
+                            height: 72,
+                            decoration: const BoxDecoration(
+                              color: Brand.chip,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.receipt_long_outlined,
+                              size: 32,
+                              color: Brand.inkMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
                           Text(
                             all.isEmpty
                                 ? 'No bills yet.\nRaise one from a storage record or tap New Bill.'
                                 : 'Nothing matches.',
                             textAlign: TextAlign.center,
+                            style: const TextStyle(color: Brand.inkMuted),
                           ),
                         ],
                       ),
@@ -118,14 +132,35 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                     if (outstanding > 0)
                       Container(
                         width: double.infinity,
-                        color: Colors.red.shade50,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        child: Text(
-                          'Outstanding on these bills: ${formatRupees(outstanding)}',
-                          style: TextStyle(
-                            color: Colors.red.shade900,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Brand.coralSoft,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.error_outline,
+                              size: 16,
+                              color: Brand.coralInk,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Outstanding on these bills: '
+                                '${formatRupees(outstanding)}',
+                                style: const TextStyle(
+                                  color: Brand.coralInk,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     Expanded(
@@ -140,19 +175,31 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                             return Card(
                               margin: const EdgeInsets.symmetric(vertical: 6),
                               child: ListTile(
-                                leading: CircleAvatar(
-                                  backgroundColor:
-                                      billStatusColor(status).withValues(alpha: 0.15),
-                                  foregroundColor: billStatusColor(status),
-                                  child: const Icon(Icons.receipt_long_outlined, size: 18),
+                                leading: Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: billStatusColor(status)
+                                        .withValues(alpha: 0.13),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Icon(
+                                    Icons.receipt_long_outlined,
+                                    size: 20,
+                                    color: billStatusColor(status),
+                                  ),
                                 ),
                                 title: Text(
                                   bill.billNo.isEmpty ? 'Draft' : bill.billNo,
-                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    color: Brand.ink,
+                                  ),
                                 ),
                                 subtitle: Text(
                                   '${bill.customerName}  •  ${status.label}'
                                   '${bill.periodFrom.isEmpty ? '' : '\n${_short(bill.periodFrom)} to ${_short(bill.periodTo)}'}',
+                                  style: const TextStyle(color: Brand.inkMuted),
                                 ),
                                 isThreeLine: bill.periodFrom.isNotEmpty,
                                 trailing: Column(
@@ -160,11 +207,16 @@ class _BillListScreenState extends ConsumerState<BillListScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Text(formatRupees(bill.grandTotal),
-                                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          color: Brand.navy,
+                                        )),
                                     if (bill.balanceDue > 0)
                                       Text('due ${formatRupees(bill.balanceDue)}',
-                                          style: TextStyle(
-                                              fontSize: 12, color: Colors.red.shade700)),
+                                          style: const TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: Brand.coralInk)),
                                   ],
                                 ),
                                 onTap: () => showBillActions(context, bill, () {

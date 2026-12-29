@@ -11,6 +11,7 @@ import '../../../core/utils/number_format.dart';
 import '../../../core/contact/whatsapp_templates.dart';
 import '../../../shared/widgets/load_error_view.dart';
 import '../widgets/make_storage_receipt_confirm.dart';
+import '../../../app/theme/brand.dart';
 
 class QuotationListScreen extends ConsumerStatefulWidget {
   const QuotationListScreen({super.key});
@@ -88,13 +89,26 @@ class _QuotationListScreenState extends ConsumerState<QuotationListScreen> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.request_quote_outlined, size: 48),
-                          const SizedBox(height: 12),
+                          Container(
+                            width: 72,
+                            height: 72,
+                            decoration: const BoxDecoration(
+                              color: Brand.chip,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.request_quote_outlined,
+                              size: 32,
+                              color: Brand.inkMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
                           Text(
                             all.isEmpty
                                 ? 'No quotations yet.\nTap New Quotation to price a job.'
                                 : 'Nothing matches.',
                             textAlign: TextAlign.center,
+                            style: const TextStyle(color: Brand.inkMuted),
                           ),
                         ],
                       ),
@@ -112,30 +126,46 @@ class _QuotationListScreenState extends ConsumerState<QuotationListScreen> {
                       return Card(
                         margin: const EdgeInsets.symmetric(vertical: 6),
                         child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: quotationStatusColor(q.status).withValues(alpha: 0.15),
-                            foregroundColor: quotationStatusColor(q.status),
-                            child: const Icon(Icons.request_quote_outlined, size: 18),
+                          leading: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: quotationStatusColor(q.status)
+                                  .withValues(alpha: 0.13),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.request_quote_outlined,
+                              size: 20,
+                              color: quotationStatusColor(q.status),
+                            ),
                           ),
                           title: Text(
                             q.quotationNo.isEmpty ? 'Draft' : q.quotationNo,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: Brand.ink,
+                            ),
                           ),
                           subtitle: Text(
                             '${q.customerName}'
                             '${q.fromCity.isEmpty && q.toCity.isEmpty ? '' : '  •  ${q.fromCity} → ${q.toCity}'}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: Brand.inkMuted),
                           ),
                           trailing: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
                                 formatRupees(q.grandTotal),
-                                style: const TextStyle(fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: Brand.navy,
+                                ),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.more_vert),
+                                icon: const Icon(Icons.more_vert, color: Brand.inkMuted),
                                 onPressed: () => showQuotationActions(context, q, () {
                                   ref.invalidate(quotationListProvider);
                                 }),

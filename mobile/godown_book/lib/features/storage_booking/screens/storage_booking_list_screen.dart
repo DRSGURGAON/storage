@@ -11,6 +11,7 @@ import '../repositories/storage_booking_repository.dart';
 import 'storage_booking_pdf_screen.dart';
 import '../../../core/contact/whatsapp_templates.dart';
 import '../../../shared/widgets/load_error_view.dart';
+import '../../../app/theme/brand.dart';
 
 class StorageBookingListScreen extends ConsumerStatefulWidget {
   /// When set, the list is a register of that paper: tapping a record
@@ -111,13 +112,26 @@ class _StorageBookingListScreenState
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.inventory_2_outlined, size: 48),
-                          const SizedBox(height: 12),
+                          Container(
+                            width: 72,
+                            height: 72,
+                            decoration: const BoxDecoration(
+                              color: Brand.chip,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.inventory_2_outlined,
+                              size: 32,
+                              color: Brand.inkMuted,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
                           Text(
                             all.isEmpty
                                 ? 'Nothing in storage yet.\nTap New Storage when a customer\'s goods come in.'
                                 : 'Nothing matches.',
                             textAlign: TextAlign.center,
+                            style: const TextStyle(color: Brand.inkMuted),
                           ),
                         ],
                       ),
@@ -165,27 +179,36 @@ class _BookingTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 6),
       child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: statusColor(b.status).withValues(alpha: 0.15),
-          foregroundColor: statusColor(b.status),
-          child: const Icon(Icons.inventory_2_outlined, size: 18),
+        leading: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: statusColor(b.status).withValues(alpha: 0.13),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(
+            Icons.inventory_2_outlined,
+            size: 20,
+            color: statusColor(b.status),
+          ),
         ),
         title: Text(
           b.bookingNo.isEmpty ? 'Unnumbered' : b.bookingNo,
-          style: const TextStyle(fontWeight: FontWeight.w600),
+          style: const TextStyle(fontWeight: FontWeight.w700, color: Brand.ink),
         ),
         subtitle: Text(
           '${b.customerName}  •  ${b.items.isEmpty ? '${b.totalPackages} pkgs' : '${_qty(b.remainingQuantity)}/${_qty(b.totalQuantity)} in stock'}'
           '${b.locationName.isEmpty ? '' : '  •  ${b.locationName}'}',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: Brand.inkMuted),
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             _StatusChip(status: b.status),
             IconButton(
-              icon: const Icon(Icons.more_vert),
+              icon: const Icon(Icons.more_vert, color: Brand.inkMuted),
               tooltip: 'More options',
               onPressed: () => showBookingActions(context, b, onChanged),
             ),

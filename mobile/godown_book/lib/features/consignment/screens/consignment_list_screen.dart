@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../models/consignment_model.dart';
 import '../repositories/consignment_repository.dart';
 import '../../../core/utils/number_format.dart';
+import '../../../app/theme/brand.dart';
 
 /// Every bilty, newest first - who sent it, where it went, and whether
 /// it has reached.
@@ -63,19 +64,32 @@ class _ConsignmentListScreenState extends State<ConsignmentListScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _consignments.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(32),
+                    padding: const EdgeInsets.all(32),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.fire_truck_outlined, size: 48),
-                        SizedBox(height: 12),
-                        Text(
+                        Container(
+                          width: 72,
+                          height: 72,
+                          decoration: const BoxDecoration(
+                            color: Brand.chip,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.fire_truck_outlined,
+                            size: 32,
+                            color: Brand.inkMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        const Text(
                           'No bilty yet.\nWhen goods move by truck, make a bilty '
                           '- it is the paper every claim and every checkpost '
                           'asks for.',
                           textAlign: TextAlign.center,
+                          style: TextStyle(color: Brand.inkMuted),
                         ),
                       ],
                     ),
@@ -83,40 +97,58 @@ class _ConsignmentListScreenState extends State<ConsignmentListScreen> {
                 )
               : RefreshIndicator(
                   onRefresh: _load,
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(0, 8, 0, 90),
+                  child: ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 90),
                     itemCount: _consignments.length,
-                    separatorBuilder: (context, index) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final c = _consignments[index];
-                      return ListTile(
-                        leading: Icon(
-                          c.isDelivered
-                              ? Icons.check_circle_outline
-                              : Icons.local_shipping_outlined,
-                          color: c.isDelivered ? Colors.green.shade700 : null,
+                      final tint = c.isDelivered ? Brand.mintInk : Brand.skyInk;
+                      return Card(
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        child: ListTile(
+                          leading: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: tint.withValues(alpha: 0.13),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              c.isDelivered
+                                  ? Icons.check_circle_outline
+                                  : Icons.local_shipping_outlined,
+                              size: 20,
+                              color: tint,
+                            ),
+                          ),
+                          title: Text(
+                            c.consignorName,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color: Brand.ink,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '${c.lrNo}  ·  ${_dateFormat.format(DateTime.tryParse(c.lrDate) ?? DateTime.now())}'
+                            '\n${c.fromPlace.isEmpty ? '-' : c.fromPlace} → '
+                            '${c.toPlace.isEmpty ? '-' : c.toPlace}'
+                            '  ·  ${c.totalPackages} pkg  ·  ${c.status.label}',
+                            style: const TextStyle(color: Brand.inkMuted),
+                          ),
+                          isThreeLine: true,
+                          trailing: c.freightBalance > 0.004 && !c.isDelivered
+                              ? Text('${formatRupees(c.freightBalance)}\nto pay',
+                                  textAlign: TextAlign.right,
+                                  style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: Brand.coralInk))
+                              : const Icon(Icons.chevron_right, color: Brand.inkMuted),
+                          onTap: () async {
+                            await context.push('/bilty-pdf', extra: c.id);
+                            await _load();
+                          },
                         ),
-                        title: Text(
-                          c.consignorName,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        subtitle: Text(
-                          '${c.lrNo}  ·  ${_dateFormat.format(DateTime.tryParse(c.lrDate) ?? DateTime.now())}'
-                          '\n${c.fromPlace.isEmpty ? '-' : c.fromPlace} → '
-                          '${c.toPlace.isEmpty ? '-' : c.toPlace}'
-                          '  ·  ${c.totalPackages} pkg  ·  ${c.status.label}',
-                        ),
-                        isThreeLine: true,
-                        trailing: c.freightBalance > 0.004 && !c.isDelivered
-                            ? Text('${formatRupees(c.freightBalance)}\nto pay',
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(
-                                    fontSize: 11, color: Colors.deepOrange))
-                            : const Icon(Icons.chevron_right),
-                        onTap: () async {
-                          await context.push('/bilty-pdf', extra: c.id);
-                          await _load();
-                        },
                       );
                     },
                   ),

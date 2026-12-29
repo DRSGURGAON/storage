@@ -12,6 +12,7 @@ import '../providers/goods_release_provider.dart';
 import '../repositories/goods_release_repository.dart';
 import '../../../core/contact/whatsapp_templates.dart';
 import '../../../shared/widgets/load_error_view.dart';
+import '../../../app/theme/brand.dart';
 
 class ReleaseListScreen extends ConsumerStatefulWidget {
   const ReleaseListScreen({super.key});
@@ -74,18 +75,31 @@ class _ReleaseListScreenState extends ConsumerState<ReleaseListScreen> {
               ),
         data: (all) {
           if (all.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(32),
+                padding: const EdgeInsets.all(32),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.outbox_outlined, size: 48),
-                    SizedBox(height: 12),
-                    Text(
+                    Container(
+                      width: 72,
+                      height: 72,
+                      decoration: const BoxDecoration(
+                        color: Brand.chip,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.outbox_outlined,
+                        size: 32,
+                        color: Brand.inkMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    const Text(
                       'Nothing released yet.\nTap Release Goods when a customer '
                       'takes their goods back.',
                       textAlign: TextAlign.center,
+                      style: TextStyle(color: Brand.inkMuted),
                     ),
                   ],
                 ),
@@ -127,22 +141,39 @@ class _ReleaseListScreenState extends ConsumerState<ReleaseListScreen> {
                 return Card(
                   margin: const EdgeInsets.symmetric(vertical: 6),
                   child: ListTile(
-                    leading: const CircleAvatar(
-                      child: Icon(Icons.outbox_outlined, size: 18),
+                    leading: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Brand.skySoft,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(
+                        Icons.outbox_outlined,
+                        size: 20,
+                        color: Brand.skyInk,
+                      ),
                     ),
                     title: Text(
                       release.releaseNo.isEmpty ? 'Release' : release.releaseNo,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: Brand.ink,
+                      ),
                     ),
                     subtitle: Text(
                       '${release.customerName}  •  ${release.releaseType.label}'
                       '${release.vehicleNumber.isEmpty ? '' : '  •  ${release.vehicleNumber}'}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Brand.inkMuted),
                     ),
                     trailing: Text(
                       _qty(release.totalQuantity),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        color: Brand.navy,
+                      ),
                     ),
                     onTap: () => _showActions(context, release, refresh),
                   ),
