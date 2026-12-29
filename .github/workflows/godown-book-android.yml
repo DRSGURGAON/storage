@@ -41,7 +41,11 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          # Pinned, not "channel: stable" - an unpinned stable channel has
+          # moved out from under this build twice already (a Material
+          # deprecation sweep, then a stricter Android Gradle Plugin
+          # minimum), breaking CI on commits that touched neither.
+          flutter-version: '3.50.4'
           cache: true
 
       - name: Install dependencies
