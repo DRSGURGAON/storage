@@ -25,6 +25,7 @@ import '../repositories/subscription_plan_repository.dart';
 import '../repositories/subscription_settings_repository.dart';
 import '../widgets/refer_earn_card.dart';
 import '../widgets/submit_payment_sheet.dart';
+import '../../../app/theme/brand.dart';
 import '../../../core/utils/number_format.dart';
 
 /// Subscription status, pricing plans, and a scannable UPI QR - the
@@ -232,7 +233,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Brand.paper,
       appBar: AppBar(
+        backgroundColor: Brand.navy,
+        foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () =>
@@ -291,40 +295,79 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final subscription = _subscription;
     final status = subscription?.status ?? SubscriptionStatus.limited;
 
-    final (icon, color) = switch (status) {
-      SubscriptionStatus.active => (Icons.check_circle, Colors.green),
-      SubscriptionStatus.expiringSoon => (Icons.access_time, Colors.orange),
-      SubscriptionStatus.expired => (Icons.error, Colors.red),
-      SubscriptionStatus.suspended => (Icons.block, Colors.red),
-      SubscriptionStatus.cancelled => (Icons.cancel, Colors.red),
-      _ => (Icons.info_outline, Colors.grey),
+    final (icon, bg, ink) = switch (status) {
+      SubscriptionStatus.active => (
+          Icons.check_circle,
+          Brand.mintSoft,
+          Brand.mintInk,
+        ),
+      SubscriptionStatus.expiringSoon => (
+          Icons.access_time,
+          Brand.amberSoft,
+          Brand.amberInk,
+        ),
+      SubscriptionStatus.expired => (
+          Icons.error,
+          Brand.coralSoft,
+          Brand.coralInk,
+        ),
+      SubscriptionStatus.suspended => (
+          Icons.block,
+          Brand.coralSoft,
+          Brand.coralInk,
+        ),
+      SubscriptionStatus.cancelled => (
+          Icons.cancel,
+          Brand.coralSoft,
+          Brand.coralInk,
+        ),
+      _ => (Icons.info_outline, Brand.chip, Brand.navy),
     };
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 32),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    status.label.toUpperCase(),
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: color,
-                        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: Brand.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Brand.line),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
+            child: Icon(icon, color: ink, size: 28),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  status.label.toUpperCase(),
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.3,
+                    color: ink,
                   ),
-                  if (subscription?.expiryDate != null)
-                    Text(_expiryLine(subscription!)),
-                ],
-              ),
+                ),
+                if (subscription?.expiryDate != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      _expiryLine(subscription!),
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: Brand.inkMuted,
+                      ),
+                    ),
+                  ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -470,92 +513,145 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     final upiId = _firstNonEmpty([platform?.upiId, settings?.upiId]);
     final payeeName = _firstNonEmpty([platform?.merchantName, settings?.merchantName]);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Pay Using UPI',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Scan with any UPI app, pay the amount for your chosen '
-              'plan, then send the payment screenshot below - your '
-              'subscription is activated once Super Admin verifies it.',
-              style: TextStyle(fontSize: 12.5, color: Colors.grey),
-            ),
-            const SizedBox(height: 16),
-            Center(child: _qrWidget()),
-            const SizedBox(height: 16),
-            // The customer is reading this on the phone they pay from,
-            // so a QR alone is not enough: hand them the UPI ID to copy
-            // and a button that opens their UPI app straight away.
-            if (upiId.isNotEmpty) ...[
-              _upiIdRow(context, upiId, payeeName),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: () => _payInUpiApp(upiId, payeeName),
-                  icon: const Icon(Icons.account_balance_wallet_outlined),
-                  label: const Text('Pay in UPI App'),
+    return Container(
+      decoration: BoxDecoration(
+        color: Brand.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Brand.line),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: Brand.skySoft,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(
+                  Icons.qr_code_2_outlined,
+                  size: 18,
+                  color: Brand.skyInk,
                 ),
               ),
-              const SizedBox(height: 10),
-            ],
-            if (_subscription != null && _plans.isNotEmpty) ...[
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: _submitPaymentForVerification,
-                  icon: const Icon(Icons.task_alt_outlined),
-                  label: const Text("I've Paid - Submit for Verification"),
+              const SizedBox(width: 10),
+              const Text(
+                'Pay Using UPI',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Brand.ink,
                 ),
               ),
-              const SizedBox(height: 10),
             ],
-            if (whatsapp.isNotEmpty)
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xff25D366),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Scan with any UPI app, pay the amount for your chosen '
+            'plan, then send the payment screenshot below - your '
+            'subscription is activated once Super Admin verifies it.',
+            style: TextStyle(fontSize: 12.5, color: Brand.inkMuted),
+          ),
+          const SizedBox(height: 16),
+          Center(child: _qrWidget()),
+          const SizedBox(height: 16),
+          // The customer is reading this on the phone they pay from,
+          // so a QR alone is not enough: hand them the UPI ID to copy
+          // and a button that opens their UPI app straight away.
+          if (upiId.isNotEmpty) ...[
+            _upiIdRow(context, upiId, payeeName),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Brand.navy,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  onPressed: () => ContactLauncher.openWhatsAppWithChoice(
-                    context,
-                    whatsapp,
-                    message:
-                        'Hi, I have made a payment for my StorageBill Pro subscription'
-                        '${(_company?.companyName ?? '').trim().isEmpty ? '' : ' for ${_company!.companyName.trim()}'}'
-                        '. Sharing the screenshot.',
-                  ),
-                  icon: const Icon(Icons.chat),
-                  label: const Text('Send Payment Screenshot on WhatsApp'),
                 ),
+                onPressed: () => _payInUpiApp(upiId, payeeName),
+                icon: const Icon(Icons.account_balance_wallet_outlined),
+                label: const Text('Pay in UPI App'),
               ),
-            if (support.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () => ContactLauncher.call(support),
-                  icon: const Icon(Icons.call),
-                  label: const Text('Call For Support'),
-                ),
-              ),
-            ],
-            if ((settings?.paymentInstructions.trim().isNotEmpty ?? false)) ...[
-              const SizedBox(height: 12),
-              Text(
-                settings!.paymentInstructions.trim(),
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
-              ),
-            ],
+            ),
+            const SizedBox(height: 10),
           ],
-        ),
+          if (_subscription != null && _plans.isNotEmpty) ...[
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Brand.mintInk,
+                  side: const BorderSide(color: Brand.mintInk),
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: _submitPaymentForVerification,
+                icon: const Icon(Icons.task_alt_outlined),
+                label: const Text("I've Paid - Submit for Verification"),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
+          if (whatsapp.isNotEmpty)
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xff25D366),
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () => ContactLauncher.openWhatsAppWithChoice(
+                  context,
+                  whatsapp,
+                  message:
+                      'Hi, I have made a payment for my StorageBill Pro subscription'
+                      '${(_company?.companyName ?? '').trim().isEmpty ? '' : ' for ${_company!.companyName.trim()}'}'
+                      '. Sharing the screenshot.',
+                ),
+                icon: const Icon(Icons.chat),
+                label: const Text('Send Payment Screenshot on WhatsApp'),
+              ),
+            ),
+          if (support.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Brand.ink,
+                  side: const BorderSide(color: Brand.line),
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () => ContactLauncher.call(support),
+                icon: const Icon(Icons.call),
+                label: const Text('Call For Support'),
+              ),
+            ),
+          ],
+          if ((settings?.paymentInstructions.trim().isNotEmpty ?? false)) ...[
+            const SizedBox(height: 12),
+            Text(
+              settings!.paymentInstructions.trim(),
+              style: const TextStyle(fontSize: 12, color: Brand.inkMuted),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -572,8 +668,9 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        color: Brand.paper,
         borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Brand.line),
       ),
       child: Row(
         children: [
@@ -583,13 +680,14 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               children: [
                 Text(
                   payeeName.isEmpty ? 'UPI ID' : 'UPI ID · $payeeName',
-                  style: const TextStyle(fontSize: 11.5, color: Colors.grey),
+                  style: const TextStyle(fontSize: 11.5, color: Brand.inkMuted),
                 ),
                 SelectableText(
                   upiId,
                   style: const TextStyle(
                     fontSize: 15,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
+                    color: Brand.ink,
                   ),
                 ),
               ],
@@ -597,7 +695,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           ),
           IconButton(
             tooltip: 'Copy UPI ID',
-            icon: const Icon(Icons.copy_rounded),
+            icon: const Icon(Icons.copy_rounded, color: Brand.navy),
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: upiId));
               if (!context.mounted) return;
@@ -723,7 +821,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade300),
+            color: Colors.white,
+            border: Border.all(color: Brand.line),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Image.memory(png, width: 220, height: 220),

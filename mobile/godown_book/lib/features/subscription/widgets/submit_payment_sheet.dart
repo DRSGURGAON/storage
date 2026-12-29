@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
+import '../../../app/theme/brand.dart';
 import '../../../core/tenant/tenant_scope.dart';
 import '../../company/models/company_model.dart';
 import '../models/subscription_model.dart';
@@ -146,202 +147,297 @@ class _SubmitPaymentSheetState extends State<SubmitPaymentSheet> {
     }
   }
 
+  InputDecoration _decoration(String label, {String? hint, String? prefix}) {
+    const radius = BorderRadius.all(Radius.circular(12));
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixText: prefix,
+      filled: true,
+      fillColor: Brand.paper,
+      labelStyle: const TextStyle(color: Brand.inkMuted),
+      border: const OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: Brand.line),
+      ),
+      enabledBorder: const OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: Brand.line),
+      ),
+      focusedBorder: const OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: Brand.navy, width: 1.5),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottomInset),
-      child: DraggableScrollableSheet(
-        initialChildSize: 0.88,
-        minChildSize: 0.5,
-        maxChildSize: 0.95,
-        expand: false,
-        builder: (context, scrollController) {
-          return Form(
-            key: _formKey,
-            child: ListView(
-              controller: scrollController,
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 16),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.outlineVariant,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
-                Row(
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        child: Container(
+          color: Brand.card,
+          child: DraggableScrollableSheet(
+            initialChildSize: 0.88,
+            minChildSize: 0.5,
+            maxChildSize: 0.95,
+            expand: false,
+            builder: (context, scrollController) {
+              return Form(
+                key: _formKey,
+                child: ListView(
+                  controller: scrollController,
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                   children: [
-                    Icon(Icons.verified_outlined,
-                        color: Theme.of(context).colorScheme.primary),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Submit Payment for Verification',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Tell us about the payment you just made - Super Admin '
-                  'verifies it and activates your subscription.',
-                  style: TextStyle(fontSize: 12.5, color: Colors.grey),
-                ),
-                const SizedBox(height: 18),
-                if (widget.plans.isNotEmpty) ...[
-                  DropdownButtonFormField<SubscriptionPlanModel>(
-                    initialValue: _plan,
-                    decoration: const InputDecoration(
-                      labelText: 'Plan you paid for',
-                      border: OutlineInputBorder(),
-                    ),
-                    items: widget.plans
-                        .map((p) => DropdownMenuItem(
-                              value: p,
-                              child: Text(
-                                '${p.name} - ₹${p.finalAmount.toStringAsFixed(0)}',
-                              ),
-                            ))
-                        .toList(),
-                    onChanged: _submitting
-                        ? null
-                        : (p) => setState(() {
-                              _plan = p;
-                              if (p != null) {
-                                _amount.text = p.finalAmount.toStringAsFixed(0);
-                              }
-                            }),
-                  ),
-                  const SizedBox(height: 14),
-                ],
-                TextFormField(
-                  controller: _amount,
-                  enabled: !_submitting,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Amount Paid (₹)',
-                    border: OutlineInputBorder(),
-                    prefixText: '₹ ',
-                  ),
-                  validator: (v) {
-                    final value = double.tryParse((v ?? '').trim());
-                    if (value == null || value <= 0) return 'Enter a valid amount';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _utr,
-                  enabled: !_submitting,
-                  textCapitalization: TextCapitalization.characters,
-                  decoration: const InputDecoration(
-                    labelText: 'UTR / Transaction Reference Number',
-                    hintText: 'As shown in your UPI app',
-                    border: OutlineInputBorder(),
-                  ),
-                  validator: (v) =>
-                      (v ?? '').trim().isEmpty ? 'UTR number is required' : null,
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _payerName,
-                  enabled: !_submitting,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Paid By (name)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _remark,
-                  enabled: !_submitting,
-                  decoration: const InputDecoration(
-                    labelText: 'Remark (optional)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                InkWell(
-                  onTap: _submitting ? null : _pickScreenshot,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: _screenshotPath != null
-                            ? Theme.of(context).colorScheme.primary
-                            : Colors.grey.shade400,
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 18),
+                        decoration: BoxDecoration(
+                          color: Brand.line,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Row(
+                    Row(
                       children: [
-                        if (_screenshotPath != null) ...[
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: Image.file(
-                              File(_screenshotPath!),
-                              width: 44,
-                              height: 44,
-                              fit: BoxFit.cover,
-                            ),
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Brand.mintSoft,
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          const SizedBox(width: 12),
-                        ] else ...[
-                          const Icon(Icons.add_photo_alternate_outlined),
-                          const SizedBox(width: 12),
-                        ],
-                        Expanded(
-                          child: Text(
-                            _screenshotPath != null
-                                ? (_screenshotName ?? 'Screenshot attached')
-                                : 'Attach payment screenshot',
-                            overflow: TextOverflow.ellipsis,
+                          child: const Icon(
+                            Icons.verified_outlined,
+                            color: Brand.mintInk,
                           ),
                         ),
-                        Icon(
-                          _screenshotPath != null
-                              ? Icons.check_circle
-                              : Icons.chevron_right,
-                          color: _screenshotPath != null ? Colors.green : null,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Submit Payment',
+                                style: TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w800,
+                                  color: Brand.ink,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'For Verification',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Brand.inkMuted,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(_error!, style: const TextStyle(color: Colors.red)),
-                ],
-                const SizedBox(height: 20),
-                FilledButton.icon(
-                  onPressed: _submitting ? null : _submit,
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-                  icon: _submitting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: Colors.white,
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Brand.skySoft,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Tell us about the payment you just made - Super '
+                        'Admin verifies it and activates your subscription.',
+                        style: TextStyle(fontSize: 12.5, color: Brand.skyInk),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    if (widget.plans.isNotEmpty) ...[
+                      DropdownButtonFormField<SubscriptionPlanModel>(
+                        initialValue: _plan,
+                        decoration: _decoration('Plan you paid for'),
+                        items: widget.plans
+                            .map((p) => DropdownMenuItem(
+                                  value: p,
+                                  child: Text(
+                                    '${p.name} - ₹${p.finalAmount.toStringAsFixed(0)}',
+                                  ),
+                                ))
+                            .toList(),
+                        onChanged: _submitting
+                            ? null
+                            : (p) => setState(() {
+                                  _plan = p;
+                                  if (p != null) {
+                                    _amount.text =
+                                        p.finalAmount.toStringAsFixed(0);
+                                  }
+                                }),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+                    TextFormField(
+                      controller: _amount,
+                      enabled: !_submitting,
+                      keyboardType: TextInputType.number,
+                      decoration: _decoration('Amount Paid', prefix: '₹ '),
+                      validator: (v) {
+                        final value = double.tryParse((v ?? '').trim());
+                        if (value == null || value <= 0) {
+                          return 'Enter a valid amount';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _utr,
+                      enabled: !_submitting,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: _decoration(
+                        'UTR / Transaction Reference Number',
+                        hint: 'As shown in your UPI app',
+                      ),
+                      validator: (v) => (v ?? '').trim().isEmpty
+                          ? 'UTR number is required'
+                          : null,
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _payerName,
+                      enabled: !_submitting,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: _decoration('Paid By (name)'),
+                    ),
+                    const SizedBox(height: 14),
+                    TextFormField(
+                      controller: _remark,
+                      enabled: !_submitting,
+                      decoration: _decoration('Remark (optional)'),
+                    ),
+                    const SizedBox(height: 18),
+                    InkWell(
+                      onTap: _submitting ? null : _pickScreenshot,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: _screenshotPath != null
+                              ? Brand.mintSoft
+                              : Brand.paper,
+                          border: Border.all(
+                            color: _screenshotPath != null
+                                ? Brand.mintInk
+                                : Brand.line,
                           ),
-                        )
-                      : const Icon(Icons.send_outlined, size: 18),
-                  label: const Text('Submit for Verification'),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            if (_screenshotPath != null) ...[
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.file(
+                                  File(_screenshotPath!),
+                                  width: 44,
+                                  height: 44,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                            ] else ...[
+                              const Icon(
+                                Icons.add_photo_alternate_outlined,
+                                color: Brand.inkMuted,
+                              ),
+                              const SizedBox(width: 12),
+                            ],
+                            Expanded(
+                              child: Text(
+                                _screenshotPath != null
+                                    ? (_screenshotName ?? 'Screenshot attached')
+                                    : 'Attach payment screenshot',
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: _screenshotPath != null
+                                      ? Brand.mintInk
+                                      : Brand.ink,
+                                  fontWeight: _screenshotPath != null
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            Icon(
+                              _screenshotPath != null
+                                  ? Icons.check_circle
+                                  : Icons.chevron_right,
+                              color: _screenshotPath != null
+                                  ? Brand.mintInk
+                                  : Brand.inkMuted,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: Brand.coralSoft,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          _error!,
+                          style: const TextStyle(
+                            color: Brand.coralInk,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 22),
+                    FilledButton.icon(
+                      onPressed: _submitting ? null : _submit,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Brand.navy,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: _submitting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.send_outlined, size: 18),
+                      label: const Text(
+                        'Submit for Verification',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          );
-        },
+              );
+            },
+          ),
+        ),
       ),
     );
   }
